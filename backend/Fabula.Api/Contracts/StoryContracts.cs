@@ -113,7 +113,8 @@ public record ChoiceDto(
     Guid? Id,
     [Required, MinLength(1), MaxLength(200)] string Text,
     Guid? NextSceneId,
-    [Range(0, 1000)] int PriceCrystals);
+    [Range(0, 1000)] int PriceCrystals,
+    bool IsWrong = false);
 
 public record SceneDto(
     Guid Id,

@@ -131,6 +131,7 @@ export interface Choice {
   text: string
   nextSceneId: string | null
   priceCrystals: number
+  isWrong?: boolean
 }
 
 export interface Scene {
@@ -649,6 +650,33 @@ export interface ReportSession {
   scenes: string[]
   choices: string[]
   ending: string | null
+  understanding: number
+  mistakes: ChoiceMistake[]
+}
+
+export interface ChoiceMistake {
+  sceneId: string
+  sceneTitle: string
+  speaker: string | null
+  prompt: string | null
+  chosen: string
+  correct: string[]
+}
+
+export type NotificationKind = 'AssignmentGiven' | 'AssignmentCompleted' | 'Invitation' | 'InvitationAccepted'
+
+export interface AppNotification {
+  id: string
+  kind: NotificationKind
+  text: string
+  link: string | null
+  createdAt: string
+  read: boolean
+}
+
+export interface NotificationList {
+  unread: number
+  items: AppNotification[]
 }
 
 export interface ReportWord {

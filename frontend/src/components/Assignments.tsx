@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import { profileApi } from '../api/profile'
 import type { Assignment, AssignmentState, PublicUser, StorySummary } from '../api/types'
@@ -159,7 +159,18 @@ interface AssignmentListProps {
 }
 
 export function AssignmentList({ assignments, viewer, onRemove }: AssignmentListProps) {
-  const [reportId, setReportId] = useState<string | null>(null)
+  const [params, setParams] = useSearchParams()
+  const reportId = viewer === 'teacher' ? params.get('report') : null
+  const setReportId = (id: string | null) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (id) next.set('report', id)
+        else next.delete('report')
+        return next
+      },
+      { replace: true },
+    )
   return (
     <>
       <ul className={styles.list}>

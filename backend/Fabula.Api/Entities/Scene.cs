@@ -106,4 +106,5 @@ public class Choice
     public required string Text { get; set; }
     public Guid? NextSceneId { get; set; }
     public int PriceCrystals { get; set; }
+    public bool IsWrong { get; set; }
 }

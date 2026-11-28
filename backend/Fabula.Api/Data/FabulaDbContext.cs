@@ -18,6 +18,7 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
     public DbSet<Choice> Choices => Set<Choice>();
     public DbSet<UserWord> UserWords => Set<UserWord>();
     public DbSet<UserRule> UserRules => Set<UserRule>();
+    public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<GameSession> GameSessions => Set<GameSession>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<StoryRating> StoryRatings => Set<StoryRating>();
@@ -46,6 +47,7 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
         builder.Properties<StoryVisibility>().HaveConversion<string>().HaveMaxLength(8);
         builder.Properties<ModerationVerdict>().HaveConversion<string>().HaveMaxLength(8);
         builder.Properties<LineKind>().HaveConversion<string>().HaveMaxLength(8);
+        builder.Properties<NotificationKind>().HaveConversion<string>().HaveMaxLength(24);
     }
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -118,6 +120,12 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
             state.HasIndex(s => new { s.StoryCharacterId, s.Key }).IsUnique();
         });
         model.Entity<UserWord>().HasIndex(w => new { w.UserId, w.Lemma }).IsUnique();
+        model.Entity<Notification>(notification =>
+        {
+            notification.HasIndex(n => new { n.UserId, n.CreatedAt });
+            notification.Property(n => n.Text).HasMaxLength(300);
+            notification.Property(n => n.Link).HasMaxLength(200);
+        });
         model.Entity<UserRule>(rule =>
         {
             rule.HasIndex(r => new { r.UserId, r.Title }).IsUnique();

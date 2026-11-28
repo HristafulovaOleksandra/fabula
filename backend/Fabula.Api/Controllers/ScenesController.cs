@@ -147,7 +147,8 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
             Order = index,
             Text = c.Text.Trim(),
             NextSceneId = c.NextSceneId,
-            PriceCrystals = c.PriceCrystals
+            PriceCrystals = c.PriceCrystals,
+            IsWrong = c.IsWrong
         }));
         story.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(cancellationToken);

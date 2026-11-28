@@ -1,4 +1,5 @@
 import type { StoryDetail } from '../../api/types'
+import { pluralUk } from '../../api/wallet'
 
 export interface StoryIssues {
   problems: string[]
@@ -44,6 +45,11 @@ export function storyIssues(story: StoryDetail): StoryIssues {
       .filter((c) => !c.nextSceneId)
       .forEach((c) => notes.push(`Вибір «${c.text}» у сцені «${s.title}» завершує історію.`)),
   )
+  story.scenes
+    .filter((s) => s.choices.length > 0 && s.choices.every((c) => c.isWrong))
+    .forEach((s) => notes.push(`У сцені «${s.title}» усі вибори позначено як неправильне розуміння — правильної відповіді немає.`))
+  const understanding = story.scenes.filter((s) => s.choices.some((c) => c.isWrong)).length
+  if (understanding > 0) notes.push(`Виборів на розуміння: ${understanding} ${pluralUk(understanding, 'сцена', 'сцени', 'сцен')}. Помилки учнів видно у звіті домашнього завдання.`)
   if (story.words.length === 0) notes.push('Не додано цільових слів — у програвачі нічого не підсвічуватиметься.')
   const allText = story.scenes.flatMap((s) => s.lines.map((l) => (l.kind === 'Rule' ? l.ruleExample ?? '' : l.text).toLowerCase())).join(' ')
   story.words

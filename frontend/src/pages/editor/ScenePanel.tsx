@@ -46,7 +46,7 @@ function toSceneForm(scene: Scene): SceneForm {
           }
         : { id: l.id, speaker: l.speaker || null, text: l.text },
     ),
-    choices: scene.choices.map((c) => ({ id: c.id, text: c.text, nextSceneId: c.nextSceneId, priceCrystals: c.priceCrystals })),
+    choices: scene.choices.map((c) => ({ id: c.id, text: c.text, nextSceneId: c.nextSceneId, priceCrystals: c.priceCrystals, isWrong: !!c.isWrong })),
   }
 }
 
@@ -355,7 +355,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
         <legend>Вибори ({form.choices.length})</legend>
         {form.choices.length === 0 && <p className={styles.hint}>Сцена без виборів — це кінець історії.</p>}
         {form.choices.map((choice, index) => (
-          <div key={index} className={styles.choiceRow}>
+          <div key={index} className={`${styles.choiceRow} ${choice.isWrong ? styles.choiceWrong : ''}`}>
             <input
               placeholder="Текст вибору"
               maxLength={200}
@@ -390,6 +390,16 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
             >
               ✕
             </button>
+            <label className={styles.wrongToggle}>
+              <input
+                type="checkbox"
+                checked={choice.isWrong}
+                onChange={(e) =>
+                  update({ ...form, choices: form.choices.map((c, i) => (i === index ? { ...c, isWrong: e.target.checked } : c)) })
+                }
+              />
+              Неправильне розуміння
+            </label>
           </div>
         ))}
         <div className={styles.actions}>
@@ -397,7 +407,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
             type="button"
             className="btn btn-ghost"
             disabled={form.choices.length >= 10}
-            onClick={() => update({ ...form, choices: [...form.choices, { id: null, text: '', nextSceneId: null, priceCrystals: 0 }] })}
+            onClick={() => update({ ...form, choices: [...form.choices, { id: null, text: '', nextSceneId: null, priceCrystals: 0, isWrong: false }] })}
           >
             + Вибір
           </button>

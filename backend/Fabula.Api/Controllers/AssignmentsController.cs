@@ -4,6 +4,7 @@ using Fabula.Api.Contracts;
 using Fabula.Api.Data;
 using Fabula.Api.Economy;
 using Fabula.Api.Entities;
+using Fabula.Api.Notifications;
 using Fabula.Api.Moderation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -37,7 +38,9 @@ public record ReportSessionDto(
     int Seconds,
     IReadOnlyList<string> Scenes,
     IReadOnlyList<string> Choices,
-    string? Ending);
+    string? Ending,
+    int Understanding,
+    IReadOnlyList<ChoiceMistake> Mistakes);
 
 public record ReportWordDto(
     string Word,
@@ -116,6 +119,10 @@ public class AssignmentsController(FabulaDbContext db, WalletService wallet) : C
         assignment.Note = request.Note?.Trim() ?? "";
         assignment.CreatedAt = DateTime.UtcNow;
         assignment.CompletedAt = null;
+        var teacherName = await db.Users.Where(u => u.Id == teacherId).Select(u => u.Username).SingleAsync(cancellationToken);
+        var due = request.DueDate is null ? "" : $", термін — до {request.DueDate:dd.MM.yyyy}";
+        Notifier.Notify(db, request.StudentId, NotificationKind.AssignmentGiven,
+            $"{teacherName} призначив(-ла) тобі домашнє завдання «{story.Title}»{due}.", $"/stories/{story.Id}");
         await db.SaveChangesAsync(cancellationToken);
         return Ok((await LoadAsync(a => a.Id == assignment.Id, cancellationToken)).Single());
     }
@@ -169,13 +176,16 @@ public class AssignmentsController(FabulaDbContext db, WalletService wallet) : C
                 .ToDictionaryAsync(c => c.Id, c => c.Text, cancellationToken);
             var scenes = completing.ScenePath.Select(sceneId => sceneTitles.GetValueOrDefault(sceneId, "сцену видалено")).ToList();
             var choices = completing.ChoiceIds.Select(choiceId => choiceTexts.GetValueOrDefault(choiceId, "вибір видалено")).ToList();
+            var understanding = await Notifier.UnderstandingAsync(db, completing.ChoiceIds, cancellationToken);
             sessionDto = new ReportSessionDto(
                 completing.StartedAt,
                 completing.FinishedAt!.Value,
                 (int)Math.Round((completing.FinishedAt.Value - completing.StartedAt).TotalSeconds),
                 scenes,
                 choices,
-                scenes.LastOrDefault());
+                scenes.LastOrDefault(),
+                understanding.Understanding,
+                understanding.Mistakes);
         }
 
         var targetWords = await db.StoryWords.AsNoTracking()

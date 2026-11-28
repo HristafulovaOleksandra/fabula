@@ -98,6 +98,14 @@ public enum NameVisibility
     Public
 }
 
+public enum NotificationKind
+{
+    AssignmentGiven,
+    AssignmentCompleted,
+    Invitation,
+    InvitationAccepted
+}
+
 public enum LineKind
 {
     Speech,

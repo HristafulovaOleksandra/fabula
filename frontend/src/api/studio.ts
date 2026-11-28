@@ -53,7 +53,7 @@ export interface SceneForm {
   backgroundZoom: number
   characters: ScenePlacement[]
   lines: LineForm[]
-  choices: { id: string | null; text: string; nextSceneId: string | null; priceCrystals: number }[]
+  choices: { id: string | null; text: string; nextSceneId: string | null; priceCrystals: number; isWrong: boolean }[]
 }
 
 export async function upload<T>(path: string, form: FormData): Promise<T> {

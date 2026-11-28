@@ -53,6 +53,14 @@ export function AssignmentReportDialog({ assignmentId, onClose }: { assignmentId
                 <b>{session ? formatDuration(session.seconds) : '—'}</b>
                 <span>на проходження</span>
               </div>
+              {session && session.understanding > 0 && (
+                <div>
+                  <b className={session.mistakes.length > 0 ? styles.mistakeCount : undefined}>
+                    {session.understanding - session.mistakes.length} / {session.understanding}
+                  </b>
+                  <span>правильних виборів на розуміння</span>
+                </div>
+              )}
               <div>
                 <b>{report.attempts}</b>
                 <span>{pluralUk(report.attempts, 'спроба', 'спроби', 'спроб')} · до кінця: {report.finishedAttempts}</span>
@@ -90,6 +98,37 @@ export function AssignmentReportDialog({ assignmentId, onClose }: { assignmentId
               </section>
             ) : (
               <p>Учень ще не пройшов історію до кінця.</p>
+            )}
+
+            {session && session.understanding > 0 && (
+              <section className={styles.reportSection}>
+                <h4>Помилки в розумінні</h4>
+                {session.mistakes.length === 0 ? (
+                  <p className={styles.wordLearned}>Усі вибори на розуміння правильні.</p>
+                ) : (
+                  <ul className={styles.mistakes}>
+                    {session.mistakes.map((mistake, index) => (
+                      <li key={`${mistake.sceneId}-${index}`}>
+                        <span className={styles.hint}>Сцена «{mistake.sceneTitle}»</span>
+                        {mistake.prompt && (
+                          <q>
+                            {mistake.speaker && <b>{mistake.speaker}: </b>}
+                            {mistake.prompt}
+                          </q>
+                        )}
+                        <span>
+                          Обрав(-ла): <b className={styles.mistakeCount}>«{mistake.chosen}»</b>
+                        </span>
+                        {mistake.correct.length > 0 && (
+                          <span>
+                            Правильно: <b className={styles.wordLearned}>{mistake.correct.map((text) => `«${text}»`).join(' або ')}</b>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             )}
 
             <section className={styles.reportSection}>

@@ -3,6 +3,7 @@ using Fabula.Api.Contracts;
 using Fabula.Api.Data;
 using Fabula.Api.Economy;
 using Fabula.Api.Entities;
+using Fabula.Api.Notifications;
 using Fabula.Api.Moderation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -206,9 +207,20 @@ public class PlayController(FabulaDbContext db, WalletService wallet, EconomySet
 
             if (completed)
             {
-                await db.Assignments
+                var finishedAssignments = await db.Assignments
                     .Where(a => a.StudentId == user.Id && a.StoryId == story.Id && a.CompletedAt == null)
-                    .ExecuteUpdateAsync(update => update.SetProperty(a => a.CompletedAt, DateTime.UtcNow), cancellationToken);
+                    .ToListAsync(cancellationToken);
+                if (finishedAssignments.Count > 0)
+                {
+                    var understanding = await Notifier.UnderstandingAsync(db, session.ChoiceIds, cancellationToken);
+                    foreach (var assignment in finishedAssignments)
+                    {
+                        assignment.CompletedAt = DateTime.UtcNow;
+                        Notifier.Notify(db, assignment.TeacherId, NotificationKind.AssignmentCompleted,
+                            $"{user.Username} виконав(-ла) домашнє завдання «{story.Title}»{Notifier.MistakesText(understanding)}.",
+                            $"/profile?report={assignment.Id}");
+                    }
+                }
             }
         }
 

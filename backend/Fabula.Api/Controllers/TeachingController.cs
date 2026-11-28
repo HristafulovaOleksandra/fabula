@@ -2,6 +2,7 @@ using Fabula.Api.Auth;
 using Fabula.Api.Contracts;
 using Fabula.Api.Data;
 using Fabula.Api.Entities;
+using Fabula.Api.Notifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,8 @@ public class TeachingController(FabulaDbContext db) : ControllerBase
             CreatedAt = DateTime.UtcNow
         };
         db.TeachingLinks.Add(link);
+        var teacherName = await db.Users.Where(u => u.Id == teacherId).Select(u => u.Username).SingleAsync(cancellationToken);
+        Notifier.Notify(db, student.Id, NotificationKind.Invitation, $"{teacherName} запрошує тебе в учні. Прийми або відхили запрошення в профілі.", "/profile");
         await db.SaveChangesAsync(cancellationToken);
         return Ok((await LoadLinksAsync(l => l.Id == link.Id, cancellationToken)).Single());
     }
@@ -71,6 +74,8 @@ public class TeachingController(FabulaDbContext db) : ControllerBase
         {
             link.Status = TeachingStatus.Accepted;
             link.AcceptedAt = DateTime.UtcNow;
+            var studentName = await db.Users.Where(u => u.Id == userId).Select(u => u.Username).SingleAsync(cancellationToken);
+            Notifier.Notify(db, link.TeacherId, NotificationKind.InvitationAccepted, $"{studentName} прийняв(-ла) твоє запрошення — тепер це твій учень.", "/profile");
             await db.SaveChangesAsync(cancellationToken);
         }
 

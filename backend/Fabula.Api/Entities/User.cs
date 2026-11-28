@@ -23,5 +23,6 @@ public class User
     public List<Story> Stories { get; set; } = [];
     public List<UserWord> Words { get; set; } = [];
     public List<UserRule> Rules { get; set; } = [];
+    public List<Notification> Notifications { get; set; } = [];
     public Streak? Streak { get; set; }
 }

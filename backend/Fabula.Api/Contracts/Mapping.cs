@@ -11,7 +11,7 @@ public static class Mapping
         .Where(t => t.Status == ModerationStatus.Approved || (includePending && t.Status == ModerationStatus.Pending))
         .OrderBy(t => t.Kind).ThenBy(t => t.Name).Select(t => t.ToDto()).ToList();
 
-    public static SceneDto ToDto(this Scene scene) => new(
+    public static SceneDto ToDto(this Scene scene, bool forEditor = true) => new(
         scene.Id,
         scene.Title,
         scene.Order,
@@ -22,7 +22,7 @@ public static class Mapping
             c.X, c.Y, c.Scale, c.Flip)).ToList(),
         scene.Lines.OrderBy(l => l.Order).Select(l => new LineDto(l.Id, l.Speaker, l.Text, l.Level, l.LevelScore, l.LevelCheckedAt != null, l.GrammarTags,
             l.Kind, l.RuleTitle, l.RuleExample, l.RuleCode, l.RuleTitleUk, l.RuleTextUk)).ToList(),
-        scene.Choices.OrderBy(c => c.Order).Select(c => new ChoiceDto(c.Id, c.Text, c.NextSceneId, c.PriceCrystals)).ToList(),
+        scene.Choices.OrderBy(c => c.Order).Select(c => new ChoiceDto(c.Id, c.Text, c.NextSceneId, c.PriceCrystals, forEditor && c.IsWrong)).ToList(),
         scene.BackgroundFocusX,
         scene.BackgroundFocusY,
         scene.BackgroundZoom);
@@ -65,7 +65,7 @@ public static class Mapping
         story.Words.OrderBy(w => w.Word).Select(w => new StoryWordDto(w.Word, w.Translation)).ToList(),
         story.AllowedWords.Order().ToList(),
         story.Cast.OrderBy(c => c.Order).ThenBy(c => c.Name).Select(c => c.ToDto()).ToList(),
-        story.Scenes.OrderBy(s => s.Order).Select(s => s.ToDto()).ToList(),
+        story.Scenes.OrderBy(s => s.Order).Select(s => s.ToDto(forEditor)).ToList(),
         story.Author?.Username ?? "",
         story.RatingCount == 0 ? null : Math.Round((double)story.RatingSum / story.RatingCount, 1),
         story.RatingCount,

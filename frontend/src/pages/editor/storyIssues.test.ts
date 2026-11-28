@@ -107,3 +107,25 @@ describe('storyIssues', () => {
     )
   })
 })
+
+describe('understanding choices', () => {
+  const wrong = (text: string, next: string | null): Choice => ({ ...choice(text, next), isWrong: true })
+
+  it('counts scenes with understanding choices', () => {
+    const issues = storyIssues(
+      story(
+        [scene('Start', ['Take the train.'], [choice('Train', 'End'), wrong('Bus', 'End')]), scene('End', ['Bye.'], [])],
+        'Start',
+      ),
+    )
+    expect(issues.problems).toEqual([])
+    expect(issues.notes).toContain('Виборів на розуміння: 1 сцена. Помилки учнів видно у звіті домашнього завдання.')
+  })
+
+  it('warns when every choice in a scene is wrong', () => {
+    const issues = storyIssues(
+      story([scene('Start', ['Take the train.'], [wrong('Bus', 'End'), wrong('Taxi', 'End')]), scene('End', ['Bye.'], [])], 'Start'),
+    )
+    expect(issues.notes).toContain('У сцені «Start» усі вибори позначено як неправильне розуміння — правильної відповіді немає.')
+  })
+})

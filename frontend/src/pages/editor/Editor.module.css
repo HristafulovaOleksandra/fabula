@@ -1573,3 +1573,29 @@
   color: var(--color-warning-text);
   font-weight: 700;
 }
+
+.wrongToggle {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wrongToggle input {
+  min-height: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+}
+
+.choiceWrong input:not([type='checkbox']) {
+  border-color: var(--color-accent);
+}
+
+.choiceWrong .wrongToggle {
+  color: var(--color-accent);
+}

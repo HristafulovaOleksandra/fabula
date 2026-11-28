@@ -154,4 +154,68 @@ public class LearningTests(FabulaFactory factory)
         Assert.Equal(HttpStatusCode.Forbidden, forStudent.Status);
         Assert.Equal(HttpStatusCode.NotFound, forStranger.Status);
     }
+
+    [Fact]
+    public async Task WrongChoices_AreHiddenFromStudents_ShownInReport_AndEveryoneIsNotified()
+    {
+        var teacher = await api.Register("Author");
+        var student = await api.Register();
+        var story = await api.CreateStory(teacher);
+        var scene = await api.Put($"/stories/{story.Id}/scenes/{story.StartSceneId}", new
+        {
+            title = "Start",
+            characters = Array.Empty<object>(),
+            lines = new object[] { new { speaker = "Anna", text = "The ticket office is closed, so buy a ticket on the train." } },
+            choices = new object[]
+            {
+                new { text = "Get on the train", nextSceneId = (Guid?)story.EndSceneId, priceCrystals = 0 },
+                new { text = "Wait at the ticket office", nextSceneId = (Guid?)story.EndSceneId, priceCrystals = 0, isWrong = true }
+            }
+        }, teacher.Token);
+        Assert.Equal(HttpStatusCode.OK, scene.Status);
+        Assert.False(scene.Json["choices"]![0]!["isWrong"]!.GetValue<bool>());
+        Assert.True(scene.Json["choices"]![1]!["isWrong"]!.GetValue<bool>());
+        var wrongId = scene.Json["choices"]![1]!["id"]!.GetValue<Guid>();
+        await api.Post($"/stories/{story.Id}/publish", null, teacher.Token);
+
+        var asStudent = await api.Get($"/stories/{story.Id}", student.Token);
+        Assert.All(asStudent.Json["scenes"]!.AsArray().SelectMany(s => s!["choices"]!.AsArray()), c => Assert.False(c!["isWrong"]!.GetValue<bool>()));
+
+        var invitation = await api.Post("/teaching/invitations", new { emailOrUsername = student.Username }, teacher.Token);
+        var invited = await api.Get("/notifications", student.Token);
+        Assert.Equal(1, invited.Json["unread"]!.GetValue<int>());
+        Assert.Equal("Invitation", invited.Json["items"]![0]!["kind"]!.GetValue<string>());
+
+        await api.Post($"/teaching/links/{invitation.Json["id"]!.GetValue<Guid>()}/accept", null, student.Token);
+        var assignment = await api.Post("/assignments", new { studentId = student.Id, storyId = story.Id }, teacher.Token);
+        var assignmentId = assignment.Json["id"]!.GetValue<Guid>();
+        var studentInbox = await api.Get("/notifications", student.Token);
+        Assert.Equal(2, studentInbox.Json["unread"]!.GetValue<int>());
+        Assert.Equal("AssignmentGiven", studentInbox.Json["items"]![0]!["kind"]!.GetValue<string>());
+        Assert.Equal($"/stories/{story.Id}", studentInbox.Json["items"]![0]!["link"]!.GetValue<string>());
+
+        await api.Play(student, story, wrongId);
+
+        var teacherInbox = await api.Get("/notifications", teacher.Token);
+        Assert.Equal(["AssignmentCompleted", "InvitationAccepted"], teacherInbox.Json["items"]!.AsArray().Select(n => n!["kind"]!.GetValue<string>()));
+        var done = teacherInbox.Json["items"]![0]!;
+        Assert.Contains("1 з 1", done["text"]!.GetValue<string>());
+        Assert.Equal($"/profile?report={assignmentId}", done["link"]!.GetValue<string>());
+
+        var report = await api.Get($"/assignments/{assignmentId}/report", teacher.Token);
+        var session = report.Json["session"]!;
+        Assert.Equal(1, session["understanding"]!.GetValue<int>());
+        var mistake = session["mistakes"]!.AsArray().Single()!;
+        Assert.Equal("Wait at the ticket office", mistake["chosen"]!.GetValue<string>());
+        Assert.Equal(["Get on the train"], mistake["correct"]!.AsArray().Select(c => c!.GetValue<string>()));
+        Assert.StartsWith("The ticket office is closed", mistake["prompt"]!.GetValue<string>());
+
+        var read = await api.Post($"/notifications/{done["id"]}/read", null, teacher.Token);
+        var foreign = await api.Post($"/notifications/{done["id"]}/read", null, student.Token);
+        Assert.Equal(HttpStatusCode.NoContent, read.Status);
+        Assert.Equal(HttpStatusCode.NotFound, foreign.Status);
+        Assert.Equal(1, (await api.Get("/notifications", teacher.Token)).Json["unread"]!.GetValue<int>());
+        await api.Post("/notifications/read-all", null, student.Token);
+        Assert.Equal(0, (await api.Get("/notifications", student.Token)).Json["unread"]!.GetValue<int>());
+    }
 }

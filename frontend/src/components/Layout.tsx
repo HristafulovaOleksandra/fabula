@@ -5,6 +5,7 @@ import { daysLabel, notifyWalletChanged, useWallet } from '../api/wallet'
 import { useAuth } from '../auth/useAuth'
 import { Avatar } from './Avatar'
 import { Crystals, Logo, StreakFlame } from './Brand'
+import { NotificationBell } from './NotificationBell'
 import { ScrollTopButton } from './ScrollTopButton'
 import styles from './Layout.module.css'
 
@@ -49,6 +50,7 @@ export function Layout() {
                   </span>
                 </Link>
               )}
+              {!isAdmin && <NotificationBell />}
               <NavLink to="/profile" className={styles.user} title="Мій профіль">
                 <Avatar avatar={user.avatar} username={user.username} size={32} />
                 {user.username}
