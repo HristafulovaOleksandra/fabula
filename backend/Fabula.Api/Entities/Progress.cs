@@ -1,5 +1,19 @@
 namespace Fabula.Api.Entities;
 
+public class UserRule
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public string? Code { get; set; }
+    public required string Title { get; set; }
+    public required string Text { get; set; }
+    public string Example { get; set; } = "";
+    public string? TitleUk { get; set; }
+    public string? TextUk { get; set; }
+    public Guid? SourceStoryId { get; set; }
+    public DateTime SavedAt { get; set; }
+}
+
 public class UserWord
 {
     public Guid Id { get; set; }

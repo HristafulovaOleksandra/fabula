@@ -27,6 +27,15 @@ public class MlController(MlClient ml) : ControllerBase
             : Ok(calibration);
     }
 
+    [HttpGet("grammar")]
+    public async Task<ActionResult<System.Text.Json.Nodes.JsonNode>> Grammar(CancellationToken cancellationToken)
+    {
+        var grammar = await ml.GrammarAsync(cancellationToken);
+        return grammar is null
+            ? Problem("Аналіз граматики тимчасово недоступний: ML-сервіс не відповідає.", statusCode: StatusCodes.Status503ServiceUnavailable)
+            : Ok(grammar);
+    }
+
     [HttpPost("analyze")]
     public async Task<ActionResult<MlAnalysis>> Analyze(AnalyzeTextsRequest request, CancellationToken cancellationToken)
     {

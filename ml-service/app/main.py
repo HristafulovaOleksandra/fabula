@@ -14,6 +14,7 @@ nltk.data.path.insert(0, str(settings.NLTK_DATA_DIR))
 
 from fabula_features import FeatureExtractor
 from .cefr_model import CefrModel
+from .grammar import GrammarModel
 from .moderation import ImageModerator, TextModerator
 from .words import WordAnalyzer
 
@@ -27,6 +28,7 @@ async def lifespan(_: FastAPI):
     extractor = FeatureExtractor(settings.WORDLIST_DIR)
     state["extractor"] = extractor
     state["model"] = CefrModel()
+    state["grammar"] = GrammarModel()
     state["words"] = WordAnalyzer(extractor.lexicon)
     state["moderator"] = TextModerator()
     state["images"] = ImageModerator()
@@ -90,6 +92,17 @@ class ImageModerationResult(BaseModel):
     detections: list[dict]
 
 
+class GrammarSpan(BaseModel):
+    start: int
+    end: int
+
+
+class GrammarResult(BaseModel):
+    tag: str
+    probability: float
+    spans: list[GrammarSpan]
+
+
 class LineResult(BaseModel):
     moderation: TextModerationResult | None = None
     level: str | None
@@ -99,10 +112,12 @@ class LineResult(BaseModel):
     too_short: bool = Field(serialization_alias="tooShort")
     sentences: list[SentenceResult]
     words: list[WordResult]
+    grammar: list[GrammarResult] = []
 
 
 class AnalyzeResponse(BaseModel):
     model: str
+    grammar_model: str = Field(serialization_alias="grammarModel")
     results: list[LineResult]
 
 
@@ -132,8 +147,14 @@ def analyze_one(text: str, target: str, narration: bool) -> LineResult:
     units = [(span.start_char, span.end_char, extractor.features(span.as_doc())) for span in doc.sents] if split else [(0, len(doc.text), whole)]
     units = [unit for unit in units if word_count(unit[2]) >= settings.MIN_WORDS_FOR_LEVEL]
     moderation = moderate_one(text)
+    grammar = [
+        GrammarResult(tag=hit.tag, probability=hit.probability, spans=[GrammarSpan(start=start, end=end) for start, end in hit.spans])
+        for hit in state["grammar"].analyze(doc)
+    ]
     if not units:
-        return LineResult(moderation=moderation, level=None, score=None, confidence=None, scale=scale, too_short=True, sentences=[], words=words)
+        return LineResult(
+            moderation=moderation, level=None, score=None, confidence=None, scale=scale, too_short=True, sentences=[], words=words, grammar=grammar
+        )
     predictions = state["model"].predict(
         [doc.text[start:end] for start, end, _ in units], [features for _, _, features in units], [not narration] * len(units)
     )
@@ -151,12 +172,19 @@ def analyze_one(text: str, target: str, narration: bool) -> LineResult:
         too_short=False,
         sentences=sentences if split else [],
         words=words,
+        grammar=grammar,
     )
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "fabula-ml", "model": state["model"].name if "model" in state else "loading"}
+
+
+@app.get("/grammar")
+def grammar_info() -> dict:
+    model: GrammarModel = state["grammar"]
+    return {"model": model.name, "tags": model.tags, "baseRates": model.base_rates()}
 
 
 @app.get("/calibration")
@@ -199,4 +227,4 @@ def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
             analyze_one(text.strip(), request.target_level, bool(flags[index]) if index < len(flags) else False)
             for index, text in enumerate(request.texts)
         ]
-    return AnalyzeResponse(model=state["model"].name, results=results)
+    return AnalyzeResponse(model=state["model"].name, grammar_model=state["grammar"].name, results=results)

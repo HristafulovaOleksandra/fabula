@@ -47,6 +47,7 @@ public class Tag
     public TagKind Kind { get; set; }
     public ModerationStatus Status { get; set; } = ModerationStatus.Approved;
     public Guid? CreatedById { get; set; }
+    public string? Code { get; set; }
 
     public List<Story> Stories { get; set; } = [];
 }

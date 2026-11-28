@@ -27,8 +27,9 @@ export interface AuthResponse {
 export interface Tag {
   id: number
   name: string
-  kind: 'Genre' | 'Topic'
+  kind: 'Genre' | 'Topic' | 'Grammar'
   status: 'Pending' | 'Approved' | 'Rejected' | 'Appealed'
+  code?: string | null
 }
 
 export interface StorySummary {
@@ -102,6 +103,27 @@ export interface Line {
   level: CefrLevel | null
   levelScore: number | null
   levelChecked: boolean
+  grammarTags?: string[]
+  kind?: LineKind
+  ruleTitle?: string | null
+  ruleExample?: string | null
+  ruleCode?: string | null
+  ruleTitleUk?: string | null
+  ruleTextUk?: string | null
+}
+
+export type LineKind = 'Speech' | 'Rule'
+
+export interface UserRule {
+  id: string
+  code: string | null
+  title: string
+  text: string
+  example: string
+  titleUk: string | null
+  textUk: string | null
+  storyTitle: string | null
+  savedAt: string
 }
 
 export interface Choice {
@@ -279,6 +301,19 @@ export interface LineAnalysis {
   tooShort: boolean
   sentences: AnalyzedSentence[]
   words: AnalyzedWord[]
+  grammar?: GrammarHit[]
+}
+
+export interface GrammarHit {
+  tag: string
+  probability: number
+  spans: { start: number; end: number }[]
+}
+
+export interface GrammarInfo {
+  model: string
+  tags: string[]
+  baseRates: Record<string, number>
 }
 
 export interface PublicUser {
@@ -534,6 +569,16 @@ export interface StoryMlRow {
   ratedLines: number
   shortLines: number
   aboveLevel: number
+  grammarTags: string[]
+  grammarLines: number
+}
+
+export interface GrammarStat {
+  code: string
+  name: string
+  lines: number
+  stories: number
+  baseRate: number | null
 }
 
 export interface MlStats {
@@ -551,6 +596,10 @@ export interface MlStats {
   adminRejected: number
   autoResolved: number
   openItems: number
+  grammarModelName: string | null
+  grammarCheckedLines: number
+  linesWithGrammar: number
+  grammar: GrammarStat[]
   stories: StoryMlRow[]
 }
 
@@ -564,6 +613,7 @@ export interface LineMl {
   level: CefrLevel | null
   score: number | null
   checkedAt: string | null
+  grammarTags: string[]
 }
 
 export interface StoryMlDetail {

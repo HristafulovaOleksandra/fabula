@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
-import type { Character, ChoiceResult, PlaySession, PlaySummary, Scene, StoryDetail, StoryWord, Wallet } from '../api/types'
+import type { Character, ChoiceResult, Line, PlaySession, PlaySummary, Scene, StoryDetail, StoryWord, Wallet } from '../api/types'
 import { notifyWalletChanged, pluralUk, REASON_LABELS } from '../api/wallet'
 import { Crystals, Mascot, StreakFlame } from '../components/Brand'
 import { COVER_COLORS } from '../components/coverColors'
@@ -67,6 +67,81 @@ function CharacterFigure({ character, active }: { character: Character; active: 
   )
 }
 
+type RuleStatus = 'saving' | 'saved' | 'error'
+
+interface RuleCardProps {
+  line: Line
+  storyId: string
+  status?: RuleStatus
+  onSave: (status: RuleStatus) => void
+  renderEnglish: (text: string) => ReactNode
+}
+
+function RuleCard({ line, storyId, status, onSave, renderEnglish }: RuleCardProps) {
+  const [ukrainian, setUkrainian] = useState(false)
+  const hasTranslation = !!line.ruleTextUk?.trim()
+  const showUk = ukrainian && hasTranslation
+
+  const toggle = (event: MouseEvent, value: boolean) => {
+    event.stopPropagation()
+    setUkrainian(value)
+  }
+
+  const save = async (event: MouseEvent) => {
+    event.stopPropagation()
+    onSave('saving')
+    try {
+      await api('/rules', {
+        method: 'POST',
+        body: {
+          title: line.ruleTitle,
+          text: line.text,
+          example: line.ruleExample,
+          code: line.ruleCode,
+          titleUk: line.ruleTitleUk,
+          textUk: line.ruleTextUk,
+          storyId,
+        },
+      })
+      onSave('saved')
+    } catch {
+      onSave('error')
+    }
+  }
+
+  return (
+    <div className={`${styles.dialog} ${styles.ruleCard}`} aria-live="polite">
+      <span className={styles.ruleBadge}>Правило</span>
+      {hasTranslation && (
+        <div className={styles.langSwitch} role="group" aria-label="Мова пояснення">
+          <button type="button" className={!showUk ? styles.langOn : ''} aria-pressed={!showUk} onClick={(e) => toggle(e, false)}>
+            EN
+          </button>
+          <button type="button" className={showUk ? styles.langOn : ''} aria-pressed={showUk} onClick={(e) => toggle(e, true)}>
+            UA
+          </button>
+        </div>
+      )}
+      <b className={styles.ruleTitle}>{showUk ? line.ruleTitleUk || line.ruleTitle : line.ruleTitle}</b>
+      <p className={styles.ruleText}>{showUk ? line.ruleTextUk : renderEnglish(line.text)}</p>
+      {line.ruleExample && <p className={styles.ruleExample}>{renderEnglish(line.ruleExample)}</p>}
+      <div className={styles.ruleActions}>
+        {status === 'saved' ? (
+          <small>Збережено в «Мій словник» → «Правила»</small>
+        ) : (
+          <button className="btn btn-ghost" disabled={status === 'saving'} onClick={save}>
+            {status === 'saving' ? 'Зберігаємо…' : 'Зберегти в словник'}
+          </button>
+        )}
+        {status === 'error' && <small className="error-text">Не вдалося зберегти</small>}
+      </div>
+      <span className={styles.next} aria-hidden="true">
+        ▶
+      </span>
+    </div>
+  )
+}
+
 export function PlayerPage() {
   const { storyId } = useParams()
   const navigate = useNavigate()
@@ -83,6 +158,7 @@ export function PlayerPage() {
   const [pending, setPending] = useState<string | null>(null)
   const [choiceError, setChoiceError] = useState<string | null>(null)
   const [balance, setBalance] = useState<number | null>(null)
+  const [savedRules, setSavedRules] = useState<Record<string, RuleStatus>>({})
   const started = useRef(false)
   const stageRef = useRef<HTMLDivElement>(null)
 
@@ -313,6 +389,21 @@ export function PlayerPage() {
     return <div className={styles.center}>Відкриваємо історію…</div>
   }
 
+  const isRuleLine = line?.kind === 'Rule'
+  const renderEnglish = (text: string) =>
+    splitByWords(text, story.words).map((segment, index) =>
+      segment.word ? (
+        <button key={index} className={styles.word} onClick={(event) => openWord(event, segment.word!)}>
+          {segment.text}
+        </button>
+      ) : segment.plain ? (
+        <span key={index} className={styles.plainWord} onClick={(event) => openPlainWord(event, segment.text)}>
+          {segment.text}
+        </span>
+      ) : (
+        <span key={index}>{segment.text}</span>
+      ),
+    )
   const isNarration = !line?.speaker
   const speakerIsCharacter = scene.characters.some((c) => c.name === line?.speaker)
 
@@ -343,24 +434,20 @@ export function PlayerPage() {
           ))}
         </div>
 
-        {phase === 'lines' && line && (
+        {phase === 'lines' && line && isRuleLine && (
+          <RuleCard
+            line={line}
+            storyId={story.id}
+            status={savedRules[line.ruleTitle ?? '']}
+            onSave={(status) => setSavedRules((current) => ({ ...current, [line.ruleTitle ?? '']: status }))}
+            renderEnglish={renderEnglish}
+          />
+        )}
+
+        {phase === 'lines' && line && !isRuleLine && (
           <div className={`${styles.dialog} ${isNarration ? styles.narration : ''}`} aria-live="polite">
             {!isNarration && <span className={styles.speaker}>{line.speaker}</span>}
-            <p>
-              {splitByWords(line.text, story.words).map((segment, index) =>
-                segment.word ? (
-                  <button key={index} className={styles.word} onClick={(event) => openWord(event, segment.word!)}>
-                    {segment.text}
-                  </button>
-                ) : segment.plain ? (
-                  <span key={index} className={styles.plainWord} onClick={(event) => openPlainWord(event, segment.text)}>
-                    {segment.text}
-                  </span>
-                ) : (
-                  <span key={index}>{segment.text}</span>
-                ),
-              )}
-            </p>
+            <p>{renderEnglish(line.text)}</p>
             <span className={styles.next} aria-hidden="true">
               ▶
             </span>

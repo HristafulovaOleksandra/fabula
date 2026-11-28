@@ -1,4 +1,4 @@
-using Fabula.Api.Auth;
+﻿using Fabula.Api.Auth;
 using Fabula.Api.Data;
 using Fabula.Api.Entities;
 using Fabula.Api.Ml;
@@ -20,7 +20,11 @@ public record StoryMlRow(
     int TotalLines,
     int RatedLines,
     int ShortLines,
-    int AboveLevel);
+    int AboveLevel,
+    IReadOnlyList<string> GrammarTags,
+    int GrammarLines);
+
+public record GrammarStat(string Code, string Name, int Lines, int Stories, double? BaseRate);
 
 public record MlStatsDto(
     string? ModelName,
@@ -37,6 +41,10 @@ public record MlStatsDto(
     int AdminRejected,
     int AutoResolved,
     int OpenItems,
+    string? GrammarModelName,
+    int GrammarCheckedLines,
+    int LinesWithGrammar,
+    IReadOnlyList<GrammarStat> Grammar,
     IReadOnlyList<StoryMlRow> Stories);
 
 public record LineMlDto(
@@ -48,7 +56,8 @@ public record LineMlDto(
     string Text,
     CefrLevel? Level,
     double? Score,
-    DateTime? CheckedAt);
+    DateTime? CheckedAt,
+    IReadOnlyList<string> GrammarTags);
 
 public record StoryMlDetailDto(StoryMlRow Story, IReadOnlyList<LineMlDto> Lines);
 
@@ -63,9 +72,10 @@ public class AdminStatsController(FabulaDbContext db, MlClient ml) : ControllerB
     public async Task<ActionResult<MlStatsDto>> Get(CancellationToken cancellationToken)
     {
         var lines = await db.Lines.AsNoTracking()
-            .Join(db.Scenes, line => line.SceneId, scene => scene.Id, (line, scene) => new { scene.StoryId, line.Level, line.LevelCheckedAt })
+            .Where(line => line.Kind == LineKind.Speech)
+            .Join(db.Scenes, line => line.SceneId, scene => scene.Id, (line, scene) => new { scene.StoryId, line.Level, line.LevelCheckedAt, line.GrammarTags })
             .ToListAsync(cancellationToken);
-        var stories = await db.Stories.AsNoTracking().Include(s => s.Author)
+        var stories = await db.Stories.AsNoTracking().Include(s => s.Author).Include(s => s.Tags)
             .OrderByDescending(s => s.UpdatedAt)
             .ToListAsync(cancellationToken);
         var since = DateTime.UtcNow.Date.AddDays(-(Days - 1));
@@ -80,15 +90,28 @@ public class AdminStatsController(FabulaDbContext db, MlClient ml) : ControllerB
             .Select(g => new { g.Key, Count = g.Count() })
             .ToListAsync(cancellationToken);
 
+        var grammarTags = await GrammarTagsAsync(cancellationToken);
+        var grammarInfo = await ml.GrammarAsync(cancellationToken);
+        var checkedLines = lines.Where(l => l.LevelCheckedAt != null).ToList();
+        var grammar = grammarTags.Select(tag => new GrammarStat(
+            tag.Code!,
+            tag.Name,
+            checkedLines.Count(l => l.GrammarTags.Contains(tag.Code!)),
+            stories.Count(s => s.Tags.Any(t => t.Id == tag.Id)),
+            grammarInfo?["baseRates"]?[tag.Code!]?.GetValue<double>())).ToList();
+
         var rows = stories.Select(story =>
         {
             var own = lines.Where(l => l.StoryId == story.Id).ToList();
+            var codes = StoryGrammar(story);
             return new StoryMlRow(
                 story.Id, story.Title, story.Author?.Username ?? "", story.Level, story.Status, story.AgeRating,
                 own.Count,
                 own.Count(l => l.Level != null),
                 own.Count(l => l.Level == null && l.LevelCheckedAt != null),
-                own.Count(l => l.Level != null && l.Level > story.Level));
+                own.Count(l => l.Level != null && l.Level > story.Level),
+                codes,
+                own.Count(l => l.LevelCheckedAt != null && l.GrammarTags.Intersect(codes).Any()));
         }).ToList();
 
         return Ok(new MlStatsDto(
@@ -109,28 +132,42 @@ public class AdminStatsController(FabulaDbContext db, MlClient ml) : ControllerB
             items.Count(i => i.Status == ModerationStatus.Rejected),
             items.Count(i => i.Status == ModerationStatus.Approved && i.ReviewedById == null),
             items.Count(i => i.Status is ModerationStatus.Pending or ModerationStatus.Appealed),
+            grammarInfo?["model"]?.GetValue<string>(),
+            checkedLines.Count,
+            checkedLines.Count(l => l.GrammarTags.Count > 0),
+            grammar,
             rows));
     }
 
     [HttpGet("stories/{id:guid}")]
     public async Task<ActionResult<StoryMlDetailDto>> Story(Guid id, CancellationToken cancellationToken)
     {
-        var story = await db.Stories.AsNoTracking().Include(s => s.Author).SingleOrDefaultAsync(s => s.Id == id, cancellationToken);
+        var story = await db.Stories.AsNoTracking().Include(s => s.Author).Include(s => s.Tags).SingleOrDefaultAsync(s => s.Id == id, cancellationToken);
         if (story is null)
         {
             return NotFound();
         }
 
         var lines = await db.Lines.AsNoTracking()
+            .Where(line => line.Kind == LineKind.Speech)
             .Join(db.Scenes, line => line.SceneId, scene => scene.Id, (line, scene) => new { line, scene })
             .Where(x => x.scene.StoryId == id)
             .OrderBy(x => x.scene.Order).ThenBy(x => x.line.Order)
             .Select(x => new LineMlDto(x.line.Id, x.scene.Title, x.scene.Order, x.line.Order, x.line.Speaker, x.line.Text,
-                x.line.Level, x.line.LevelScore, x.line.LevelCheckedAt))
+                x.line.Level, x.line.LevelScore, x.line.LevelCheckedAt, x.line.GrammarTags))
             .ToListAsync(cancellationToken);
+        var codes = StoryGrammar(story);
         var row = new StoryMlRow(story.Id, story.Title, story.Author?.Username ?? "", story.Level, story.Status, story.AgeRating,
             lines.Count, lines.Count(l => l.Level != null), lines.Count(l => l.Level == null && l.CheckedAt != null),
-            lines.Count(l => l.Level != null && l.Level > story.Level));
+            lines.Count(l => l.Level != null && l.Level > story.Level),
+            codes,
+            lines.Count(l => l.CheckedAt != null && l.GrammarTags.Intersect(codes).Any()));
         return Ok(new StoryMlDetailDto(row, lines));
     }
+
+    private static List<string> StoryGrammar(Story story) =>
+        story.Tags.Where(t => t.Kind == TagKind.Grammar && t.Code != null).Select(t => t.Code!).ToList();
+
+    private Task<List<Tag>> GrammarTagsAsync(CancellationToken cancellationToken) =>
+        db.Tags.AsNoTracking().Where(t => t.Kind == TagKind.Grammar && t.Code != null).OrderBy(t => t.Name).ToListAsync(cancellationToken);
 }

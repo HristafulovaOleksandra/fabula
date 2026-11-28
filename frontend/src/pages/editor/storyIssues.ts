@@ -45,7 +45,7 @@ export function storyIssues(story: StoryDetail): StoryIssues {
       .forEach((c) => notes.push(`Вибір «${c.text}» у сцені «${s.title}» завершує історію.`)),
   )
   if (story.words.length === 0) notes.push('Не додано цільових слів — у програвачі нічого не підсвічуватиметься.')
-  const allText = story.scenes.flatMap((s) => s.lines.map((l) => l.text.toLowerCase())).join(' ')
+  const allText = story.scenes.flatMap((s) => s.lines.map((l) => (l.kind === 'Rule' ? l.ruleExample ?? '' : l.text).toLowerCase())).join(' ')
   story.words
     .filter((w) => !allText.includes(w.word.toLowerCase()))
     .forEach((w) => notes.push(`Слово «${w.word}» не трапляється в жодній репліці.`))

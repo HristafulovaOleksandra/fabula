@@ -67,7 +67,8 @@ class Word:
     xpos: str
     head: int
     deprel: str
-    imperative: bool = False
+    start: int = -1
+    end: int = -1
     children: list["Word"] = field(default_factory=list)
 
     @property
@@ -103,6 +104,8 @@ def from_spacy(doc) -> Sentence:
             xpos=token.tag_,
             head=token.head.i if token.head.i != token.i else -1,
             deprel=SPACY_DEPRELS.get(token.dep_, token.dep_),
+            start=token.idx,
+            end=token.idx + len(token.text),
         )
         for token in doc
         if not token.is_space
@@ -209,29 +212,62 @@ def comparison_words(sentence: Sentence) -> list[Word]:
     return found
 
 
-def sentence_tags(sentence: Sentence, use_gold_imperative: bool = False) -> set[str]:
-    tags: set[str] = set()
+def find(sentence: Sentence, index: int) -> Word | None:
+    return next((item for item in sentence.words if item.index == index), None)
+
+
+def tag_span(tag: str, word: Word, chain: list[Word]) -> list[Word]:
+    if tag == "modal_verbs":
+        modal = [item for item in chain if item.xpos == "MD"]
+        if word.lemma == "have" and has_to_infinitive(word):
+            modal += [word] + [grand for child in word.children if child.deprel == "xcomp" for grand in child.children if grand.xpos == "TO"]
+        return modal
+    if tag == "going_to":
+        infinitives = [child for child in word.children if child.deprel == "xcomp" and child.xpos.startswith("VB")]
+        return chain + [grand for child in infinitives for grand in child.children if grand.xpos == "TO"] + infinitives
+    if tag == "future_will":
+        return chain
+    return [item for item in chain if item.xpos != "MD"]
+
+
+def tag_words(sentence: Sentence, use_gold_imperative: bool = False) -> dict[str, list[Word]]:
+    found: dict[str, list[Word]] = {}
+
+    def add(tag: str, words: list[Word]) -> None:
+        found[tag] = found.get(tag, []) + words
+
     imperative_words = [word for word in sentence.words if is_imperative_shape(word, sentence)]
     for word in sentence.words:
         if is_predicate(word) and word not in imperative_words:
-            tags |= chain_tags(word)
+            chain = verb_chain(word)
+            for tag in chain_tags(word):
+                add(tag, tag_span(tag, word, chain))
         if word.deprel == "acl:relcl":
-            tags.add("relative_clauses")
+            markers = [child for child in word.children if child.xpos in {"WDT", "WP", "WP$", "WRB"} or (child.lower == "that" and child.index < word.index)]
+            add("relative_clauses", markers or [word])
         if word.deprel == "expl" and word.lower == "there":
-            tags.add("there_is")
-        if base_deprel(word) == "advcl" and any(child.deprel == "mark" and child.lower in CONDITION_MARKERS for child in word.children):
-            tags.add("conditionals")
-    if comparison_words(sentence):
-        tags.add("comparison")
+            verb = find(sentence, word.head)
+            add("there_is", [word] + ([verb] if verb is not None else []))
+        if base_deprel(word) == "advcl":
+            markers = [child for child in word.children if child.deprel == "mark" and child.lower in CONDITION_MARKERS]
+            if markers:
+                add("conditionals", markers)
+    for word in comparison_words(sentence):
+        parent = find(sentence, word.head) if word.lower in QUANTITY_COMPARATIVES else None
+        add("comparison", [word] + ([parent] if parent is not None else []))
     if "?" in sentence.text:
-        tags.add("questions")
+        add("questions", [word for word in sentence.words if "?" in word.text])
     if use_gold_imperative and sentence.gold_imperative is not None:
         imperative = sentence.gold_imperative
     else:
         imperative = bool(imperative_words)
     if imperative:
-        tags.add("imperative")
-    return tags
+        add("imperative", [item for word in imperative_words for item in verb_chain(word)])
+    return found
+
+
+def sentence_tags(sentence: Sentence, use_gold_imperative: bool = False) -> set[str]:
+    return set(tag_words(sentence, use_gold_imperative))
 
 
 def tag_vector(tags: set[str]) -> list[int]:

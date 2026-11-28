@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
-import type { QuizAnswer, QuizQuestion, UserWord } from '../api/types'
+import type { QuizAnswer, QuizQuestion, UserRule, UserWord } from '../api/types'
 import { Mascot } from '../components/Brand'
 import styles from './DictionaryPage.module.css'
 
 const LEARN_STREAK = 3
 
-type Tab = 'learning' | 'learned'
+type Tab = 'learning' | 'learned' | 'rules'
 
 function wordsLabel(count: number) {
   const lastTwo = count % 100
@@ -142,16 +142,78 @@ function Quiz({ onDone }: { onDone: () => void }) {
   )
 }
 
+function RuleItem({ rule, onRemove }: { rule: UserRule; onRemove: (rule: UserRule) => void }) {
+  const [ukrainian, setUkrainian] = useState(false)
+  const hasTranslation = !!rule.textUk?.trim()
+  const showUk = ukrainian && hasTranslation
+  return (
+    <li className={`sticker ${styles.rule}`}>
+      <div className={styles.ruleHead}>
+        <b>{showUk ? rule.titleUk || rule.title : rule.title}</b>
+        <div className={styles.ruleTools}>
+          {hasTranslation && (
+            <div className={styles.langSwitch} role="group" aria-label="Мова пояснення">
+              <button type="button" className={!showUk ? styles.langOn : ''} aria-pressed={!showUk} onClick={() => setUkrainian(false)}>
+                EN
+              </button>
+              <button type="button" className={showUk ? styles.langOn : ''} aria-pressed={showUk} onClick={() => setUkrainian(true)}>
+                UA
+              </button>
+            </div>
+          )}
+          <button type="button" className={styles.remove} aria-label={`Прибрати правило ${rule.title}`} onClick={() => onRemove(rule)}>
+            ✕
+          </button>
+        </div>
+      </div>
+      <p>{showUk ? rule.textUk : rule.text}</p>
+      {rule.example && <p className={styles.ruleExample}>{rule.example}</p>}
+      {rule.storyTitle && <small>з історії «{rule.storyTitle}»</small>}
+    </li>
+  )
+}
+
+function RuleList({ rules, onRemove }: { rules: UserRule[]; onRemove: (rule: UserRule) => void }) {
+  if (rules.length === 0) {
+    return (
+      <div className={`sticker ${styles.empty}`}>
+        <Mascot mood="thinking" size={110} />
+        <p>
+          Правил поки немає. Коли в історії трапиться картка «Правило», натисни «Зберегти в словник».{' '}
+          <Link to="/library">До бібліотеки</Link>
+        </p>
+      </div>
+    )
+  }
+  return (
+    <ul className={styles.rules}>
+      {rules.map((rule) => (
+        <RuleItem key={rule.id} rule={rule} onRemove={onRemove} />
+      ))}
+    </ul>
+  )
+}
+
 export function DictionaryPage() {
   const [words, setWords] = useState<UserWord[] | null>(null)
   const [tab, setTab] = useState<Tab>('learning')
   const [quiz, setQuiz] = useState(false)
+  const [rules, setRules] = useState<UserRule[] | null>(null)
 
   const load = useCallback(() => {
     api<UserWord[]>('/words')
       .then(setWords)
       .catch(() => setWords([]))
+    api<UserRule[]>('/rules')
+      .then(setRules)
+      .catch(() => setRules([]))
   }, [])
+
+  const removeRule = async (rule: UserRule) => {
+    if (!window.confirm(`Прибрати правило «${rule.title}» зі словника?`)) return
+    await api(`/rules/${rule.id}`, { method: 'DELETE' })
+    setRules((list) => (list ?? []).filter((item) => item.id !== rule.id))
+  }
 
   useEffect(() => {
     load()
@@ -193,9 +255,11 @@ export function DictionaryPage() {
         <div>
           <h1>Мій словник</h1>
         </div>
-        <button type="button" className="btn" disabled={testable === 0} onClick={() => setQuiz(true)}>
-          Тест · {wordsLabel(Math.min(10, testable))}
-        </button>
+        {tab !== 'rules' && (
+          <button type="button" className="btn" disabled={testable === 0} onClick={() => setQuiz(true)}>
+            Тест · {wordsLabel(Math.min(10, testable))}
+          </button>
+        )}
       </div>
 
       <div className={styles.tabs} role="tablist">
@@ -205,9 +269,14 @@ export function DictionaryPage() {
         <button type="button" role="tab" aria-selected={tab === 'learned'} className={tab === 'learned' ? styles.tabOn : ''} onClick={() => setTab('learned')}>
           Вивчені ({learned.length})
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'rules'} className={tab === 'rules' ? styles.tabOn : ''} onClick={() => setTab('rules')}>
+          Правила ({rules?.length ?? 0})
+        </button>
       </div>
 
-      {words === null ? (
+      {tab === 'rules' ? (
+        rules === null ? <p>Завантажуємо…</p> : <RuleList rules={rules} onRemove={removeRule} />
+      ) : words === null ? (
         <p>Завантажуємо…</p>
       ) : shown.length === 0 ? (
         <div className={`sticker ${styles.empty}`}>

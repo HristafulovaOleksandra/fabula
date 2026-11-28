@@ -176,3 +176,51 @@ def test_plain_image_is_for_everyone(client):
 
     assert response.status_code == 200
     assert response.json() == {"age": "6+", "verdict": "ok", "reasons": [], "detections": []}
+
+
+def grammar_of(result):
+    return {hit["tag"]: hit for hit in result["grammar"]}
+
+
+def test_grammar_info_lists_tags_and_base_rates(client):
+    info = client.get("/grammar").json()
+
+    assert info["model"] == "G2-seed43"
+    assert len(info["tags"]) == 16
+    assert set(info["baseRates"]) == set(info["tags"])
+    assert all(0 <= value <= 1 for value in info["baseRates"].values())
+
+
+def test_grammar_tags_with_rule_spans(client):
+    text = "If it rains tomorrow, we will stay at home and watch the films that you bought."
+    [result] = analyze(client, [text])
+    grammar = grammar_of(result)
+
+    assert {"conditionals", "future_will", "relative_clauses", "past_simple"} <= set(grammar)
+    assert [text[s["start"]:s["end"]] for s in grammar["conditionals"]["spans"]] == ["If"]
+    assert [text[s["start"]:s["end"]] for s in grammar["future_will"]["spans"]] == ["will", "stay"]
+    assert [text[s["start"]:s["end"]] for s in grammar["past_simple"]["spans"]] == ["bought"]
+    assert all(0.5 <= hit["probability"] <= 1 for hit in grammar.values())
+
+
+def test_grammar_question_and_perfect_passive(client):
+    text = "Has the letter been sent?"
+    [result] = analyze(client, [text])
+    grammar = grammar_of(result)
+
+    assert {"present_perfect", "passive", "questions"} <= set(grammar)
+    assert "past_simple" not in grammar
+
+
+def test_grammar_is_found_in_short_lines_too(client):
+    [result] = analyze(client, ["Sit down!"])
+
+    assert result["tooShort"] is True
+    assert "imperative" in grammar_of(result)
+
+
+def test_grammar_spans_match_the_stripped_text(client):
+    [result] = analyze(client, ["   She was reading a book."])
+    spans = grammar_of(result)["past_continuous"]["spans"]
+
+    assert ["She was reading a book."[s["start"]:s["end"]] for s in spans] == ["was", "reading"]

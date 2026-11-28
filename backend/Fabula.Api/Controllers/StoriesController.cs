@@ -14,6 +14,8 @@ namespace Fabula.Api.Controllers;
 [Route("api/stories")]
 public class StoriesController(FabulaDbContext db, EconomySettings economy, StoryModeration moderation) : ControllerBase
 {
+    private const int MaxGrammarTags = 3;
+
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<StorySummaryDto>>> List(
         [FromQuery] CefrLevel? level,
@@ -21,6 +23,7 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
         [FromQuery] bool mine,
         [FromQuery] int? genreId,
         [FromQuery] int? topicId,
+        [FromQuery] int? grammarId,
         [FromQuery] string? q,
         [FromQuery] string? sort,
         CancellationToken cancellationToken)
@@ -47,7 +50,7 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
             query = query.Where(s => s.Level == level);
         }
 
-        foreach (var id in new[] { tagId, genreId, topicId }.OfType<int>())
+        foreach (var id in new[] { tagId, genreId, topicId, grammarId }.OfType<int>())
         {
             query = query.Where(s => s.Tags.Any(t => t.Id == id));
         }
@@ -379,6 +382,11 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
         if (tags.Count != tagIds.Count)
         {
             return ValidationProblem("Невідомий або відхилений тег.");
+        }
+
+        if (tags.Count(t => t.Kind == TagKind.Grammar) > MaxGrammarTags)
+        {
+            return ValidationProblem($"Граматики в історії — не більше {MaxGrammarTags} тегів.");
         }
 
         story.Title = request.Title.Trim();

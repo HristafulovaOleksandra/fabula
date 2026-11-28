@@ -157,3 +157,28 @@
 .stories {
   min-width: 560px;
 }
+
+.grammarList {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.grammarOwn,
+.grammarOther {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.grammarOwn {
+  color: #fff;
+  background: var(--color-success);
+}
+
+.grammarOther {
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
+}

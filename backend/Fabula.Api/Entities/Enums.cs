@@ -27,7 +27,8 @@ public enum StoryStatus
 public enum TagKind
 {
     Genre,
-    Topic
+    Topic,
+    Grammar
 }
 
 public enum CharacterPosition
@@ -95,4 +96,10 @@ public enum NameVisibility
     Private,
     Teachers,
     Public
+}
+
+public enum LineKind
+{
+    Speech,
+    Rule
 }

@@ -96,6 +96,27 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
             }
         }
 
+        if (request.Lines.Any(l => l.Kind == LineKind.Speech && l.Text.Trim().Length > MaxSpeechLength))
+        {
+            return ValidationProblem($"Репліка може мати до {MaxSpeechLength} символів.");
+        }
+
+        if (request.Lines.Any(l => l.Kind == LineKind.Rule && string.IsNullOrWhiteSpace(l.RuleTitle)))
+        {
+            return ValidationProblem("У правила має бути назва.");
+        }
+
+        var ruleCodes = request.Lines.Where(l => l.Kind == LineKind.Rule && !string.IsNullOrWhiteSpace(l.RuleCode))
+            .Select(l => l.RuleCode!).Distinct().ToList();
+        if (ruleCodes.Count > 0)
+        {
+            var known = await db.Tags.Where(t => t.Kind == TagKind.Grammar && t.Code != null && ruleCodes.Contains(t.Code)).CountAsync(cancellationToken);
+            if (known != ruleCodes.Count)
+            {
+                return ValidationProblem("Невідома граматична конструкція в правилі.");
+            }
+        }
+
         var previousLines = scene.Lines.ToDictionary(l => l.Id);
         db.Characters.RemoveRange(scene.Characters);
         db.Lines.RemoveRange(scene.Lines);
@@ -165,16 +186,36 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
         return NoContent();
     }
 
+    private const int MaxSpeechLength = 500;
+
     private static Line BuildLine(Guid sceneId, int index, LineDto request, IReadOnlyDictionary<Guid, Line> previous)
     {
         var text = request.Text.Trim();
+        if (request.Kind == LineKind.Rule)
+        {
+            return new Line
+            {
+                SceneId = sceneId,
+                Order = index,
+                Speaker = "",
+                Text = text,
+                Kind = LineKind.Rule,
+                RuleTitle = request.RuleTitle!.Trim(),
+                RuleExample = string.IsNullOrWhiteSpace(request.RuleExample) ? null : request.RuleExample.Trim(),
+                RuleCode = string.IsNullOrWhiteSpace(request.RuleCode) ? null : request.RuleCode.Trim(),
+                RuleTitleUk = string.IsNullOrWhiteSpace(request.RuleTitleUk) ? null : request.RuleTitleUk.Trim(),
+                RuleTextUk = string.IsNullOrWhiteSpace(request.RuleTextUk) ? null : request.RuleTextUk.Trim()
+            };
+        }
+
         var line = new Line { SceneId = sceneId, Order = index, Speaker = request.Speaker?.Trim() ?? "", Text = text };
-        if (request.Id is not null && previous.TryGetValue(request.Id.Value, out var old) && old.Text == text
+        if (request.Id is not null && previous.TryGetValue(request.Id.Value, out var old) && old.Kind == LineKind.Speech && old.Text == text
             && (old.Speaker.Length == 0) == (line.Speaker.Length == 0))
         {
             line.Level = old.Level;
             line.LevelScore = old.LevelScore;
             line.LevelCheckedAt = old.LevelCheckedAt;
+            line.GrammarTags = old.GrammarTags;
         }
 
         return line;
@@ -189,7 +230,7 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
             return NotFound();
         }
 
-        var pending = story.Scenes.SelectMany(s => s.Lines).Where(l => l.LevelCheckedAt is null).ToList();
+        var pending = story.Scenes.SelectMany(s => s.Lines).Where(l => l.Kind == LineKind.Speech && l.LevelCheckedAt is null).ToList();
         await RateLinesAsync(pending, story.Level, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return Ok(new { rated = pending.Count(l => l.LevelCheckedAt is not null), pending = pending.Count(l => l.LevelCheckedAt is null) });
@@ -197,7 +238,7 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
 
     private async Task RateLinesAsync(List<Line> lines, CefrLevel storyLevel, CancellationToken cancellationToken)
     {
-        var pending = lines.Where(l => l.LevelCheckedAt is null).ToList();
+        var pending = lines.Where(l => l.Kind == LineKind.Speech && l.LevelCheckedAt is null).ToList();
         var analysis = await ml.AnalyzeAsync(
             pending.Select(l => l.Text).ToList(), pending.Select(l => l.Speaker.Length == 0).ToList(), storyLevel, cancellationToken);
         if (analysis is null || analysis.Results.Count != pending.Count)
@@ -211,6 +252,7 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
             line.Level = Enum.TryParse<CefrLevel>(result.Level, out var level) ? level : null;
             line.LevelScore = result.Score;
             line.LevelCheckedAt = now;
+            line.GrammarTags = result.Grammar?.Select(g => g.Tag).ToList() ?? [];
         }
     }
 

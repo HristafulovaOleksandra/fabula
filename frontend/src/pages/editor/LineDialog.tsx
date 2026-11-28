@@ -16,12 +16,13 @@ interface LineDialogProps {
   target: CefrLevel
   targetWords: string[]
   allowedWords: string[]
+  grammar: string[]
   onChange: (line: EditableLine) => void
   onAllow: (lemma: string) => void
   onClose: () => void
 }
 
-export function LineDialog({ line, number, speakers, target, targetWords, allowedWords, onChange, onAllow, onClose }: LineDialogProps) {
+export function LineDialog({ line, number, speakers, target, targetWords, allowedWords, grammar, onChange, onAllow, onClose }: LineDialogProps) {
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
     window.addEventListener('keydown', closeOnEscape)
@@ -51,6 +52,7 @@ export function LineDialog({ line, number, speakers, target, targetWords, allowe
           placeholder={line.speaker ? 'Що каже персонаж англійською' : 'Опис того, що відбувається'}
           targetWords={targetWords}
           allowedWords={allowedWords}
+          grammar={grammar}
           onChange={(text) => onChange({ ...line, text })}
           onAllow={onAllow}
         />

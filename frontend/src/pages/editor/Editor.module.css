@@ -66,6 +66,21 @@
   color: var(--color-paper);
 }
 
+.grammarChip {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.grammarChip.chipOn {
+  background: var(--color-success);
+  color: var(--color-paper);
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .wordRow {
   display: grid;
   grid-template-columns: 1fr 1fr 40px;
@@ -166,6 +181,20 @@
   margin: 0;
   color: var(--color-text-soft);
   font-size: 0.92rem;
+}
+
+.inlineIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  border: var(--line) solid var(--color-primary);
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-primary);
+  font-weight: 800;
+  font-size: 0.85rem;
+  vertical-align: middle;
 }
 
 .emotionGrid {
@@ -976,6 +1005,37 @@
   text-decoration-thickness: 2px;
 }
 
+.highlightMirror mark.grammarMark {
+  text-decoration: underline solid var(--color-success);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.grammarChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.grammarTagChip {
+  border: 2px solid var(--color-success);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.grammarFound {
+  background: var(--color-success);
+  color: var(--color-paper);
+}
+
+.grammarMissing {
+  border-style: dashed;
+  color: var(--color-text-soft);
+  border-color: var(--color-text-soft);
+}
+
 .keepWord {
   margin-left: auto;
   padding: 0 8px;
@@ -1417,4 +1477,99 @@
   border-radius: var(--radius-sm);
   background: rgba(242, 163, 58, 0.12);
   font-size: 0.9rem;
+}
+
+.grammarUsage {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grammarUsage > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.grammarUsage .keepWord {
+  margin-left: 0;
+}
+
+.grammarPlaces {
+  flex-basis: 100%;
+}
+
+.grammarPlaces summary {
+  cursor: pointer;
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+}
+
+.grammarWarn {
+  color: var(--color-warning-text);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.grammarSubtitle {
+  margin: 16px 0 4px;
+}
+
+.lineRow.ruleRow {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ruleEditor {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: var(--line) dashed var(--color-success);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+}
+
+.ruleEditor textarea {
+  resize: none;
+  font: inherit;
+}
+
+.ruleHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ruleHead select {
+  flex: 0 1 260px;
+}
+
+.ruleBadge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-success);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.ruleTranslationBody {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.ruleTranslation summary {
+  cursor: pointer;
+  color: var(--color-text-soft);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.ruleWarn {
+  color: var(--color-warning-text);
+  font-weight: 700;
 }

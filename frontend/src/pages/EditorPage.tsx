@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
-import { errorText, studio } from '../api/studio'
+import { DEFAULT_STORY_TITLE, errorText, studio } from '../api/studio'
 import { AGE_LABELS } from '../components/ageRating'
 import type { Economy, StoryDetail, Tag } from '../api/types'
 import { CastPanel } from './editor/CastPanel'
 import { CheckPanel } from './editor/CheckPanel'
 import { ScenePanel } from './editor/ScenePanel'
-import { StoryPanel } from './editor/StoryPanel'
+import { StoryPanel, toStoryForm } from './editor/StoryPanel'
 import { storyIssues } from './editor/storyIssues'
 import styles from './editor/Editor.module.css'
 import { storyStatusLabel } from '../components/storyStatus'
@@ -134,6 +134,17 @@ export function EditorPage() {
     }
   }
 
+  const addGrammarTag = async (tagId: number) => {
+    const form = toStoryForm(story)
+    await studio.saveStory(story.id, {
+      ...form,
+      title: form.title.trim() || DEFAULT_STORY_TITLE,
+      words: form.words.filter((w) => w.word.trim() && w.translation.trim()),
+      tagIds: [...form.tagIds, tagId],
+    })
+    await reload()
+  }
+
   const deleteScene = async (id: string, title: string) => {
     if (!window.confirm(`Видалити сцену «${title}»? Вибори, що вели до неї, стануть кінцем історії.`)) return
     await studio.deleteScene(story.id, id)
@@ -245,7 +256,7 @@ export function EditorPage() {
             />
           )}
           {view.kind === 'cast' && <CastPanel story={story} onChanged={reload} />}
-          {view.kind === 'check' && <CheckPanel story={story} onOpenScene={(id) => open({ kind: 'scene', id })} />}
+          {view.kind === 'check' && <CheckPanel story={story} onOpenScene={(id) => open({ kind: 'scene', id })} onAddGrammarTag={addGrammarTag} />}
           {view.kind === 'scene' && scene && (
             <ScenePanel
               key={scene.id}

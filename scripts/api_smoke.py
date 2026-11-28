@@ -99,7 +99,7 @@ ok(f"вхід за ніком, з «@» і великими літерами; н
 s, me = call("GET", "/auth/me", token=tok)
 ok(f"/auth/me без хешу пароля ({s})", s == 200 and "passwordHash" not in json.dumps(me))
 s, tags = call("GET", "/tags")
-ok(f"теги ({s}, {len(tags)})", s == 200 and len(tags) == 19)
+ok(f"теги ({s}, {len(tags)})", s == 200 and sum(t["kind"] != "Grammar" for t in tags) == 19 and sum(t["kind"] == "Grammar" for t in tags) == 16)
 s, story = call("POST", "/stories", {"title": "Lost at the Station", "description": "Test", "level": "A2", "priceCrystals": 0,
                                      "tagIds": [1, 8], "words": [{"word": "ticket", "translation": "квиток"}, {"word": "platform", "translation": "платформа"}]}, token=tok)
 sid = story["id"]
@@ -227,7 +227,7 @@ else:
     purchased = next((w for w in live["results"][0]["words"] if w["text"] == "purchased"), {}) if s == 200 else {}
     ok(f"живий аналіз: рівень, складне слово і простіший відповідник ({s})",
        s == 200 and live["results"][0]["level"] in ["A1", "A2", "B1", "B2", "C"]
-       and purchased.get("aboveTarget") and "buy" in purchased.get("simpler", []) and live["results"][1]["tooShort"])
+       and purchased.get("aboveTarget") and "bought" in purchased.get("simpler", []) and live["results"][1]["tooShort"])
     s, calibration = call("GET", "/ml/calibration", token=tok)
     ok(f"таблиця впевненості моделі: межі й червоний від 80% ({s})",
        s == 200 and calibration["redFrom"] == 0.8 and calibration["scales"]["dialogue"]["edges"][-1] == 2.5
@@ -615,6 +615,11 @@ else:
     ok(f"оцінки моделі по репліках історії ({s})",
        s == 200 and ml_detail["story"]["id"] == mod_id and len(ml_detail["lines"]) == ml_row["totalLines"]
        and all("level" in line and "score" in line for line in ml_detail["lines"]))
+    ok("статистика граматики: модель, 16 конструкцій, частки у звичайних діалогах",
+       ml_stats.get("grammarModelName") and len(ml_stats.get("grammar", [])) == 16
+       and all(g["baseRate"] is not None and g["lines"] <= ml_stats["grammarCheckedLines"] for g in ml_stats["grammar"])
+       and ml_stats["linesWithGrammar"] <= ml_stats["grammarCheckedLines"]
+       and all("grammarTags" in line for line in ml_detail["lines"]) and "grammarLines" in ml_row)
     call("DELETE", "/profile", {"password": "secret-pass-1"}, token=admin_token)
     call("PUT", f"/stories/{mod_id}/scenes/{mod_scene['id']}", rude_scene, token=tok)
     s, again = call("POST", f"/stories/{mod_id}/publish", token=tok)

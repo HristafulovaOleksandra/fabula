@@ -3,7 +3,7 @@ using Fabula.Api.Entities;
 
 namespace Fabula.Api.Contracts;
 
-public record TagDto(int Id, string Name, TagKind Kind, ModerationStatus Status);
+public record TagDto(int Id, string Name, TagKind Kind, ModerationStatus Status, string? Code = null);
 
 public record CreateTagRequest([Required, MinLength(2), MaxLength(30)] string Name, TagKind Kind);
 
@@ -97,10 +97,17 @@ public record StoryCharacterUpsertRequest(
 public record LineDto(
     Guid? Id,
     [MaxLength(60)] string? Speaker,
-    [Required, MinLength(1), MaxLength(500)] string Text,
+    [Required, MinLength(1), MaxLength(1000)] string Text,
     CefrLevel? Level = null,
     double? LevelScore = null,
-    bool LevelChecked = false);
+    bool LevelChecked = false,
+    IReadOnlyList<string>? GrammarTags = null,
+    LineKind Kind = LineKind.Speech,
+    [MaxLength(80)] string? RuleTitle = null,
+    [MaxLength(300)] string? RuleExample = null,
+    [MaxLength(30)] string? RuleCode = null,
+    [MaxLength(80)] string? RuleTitleUk = null,
+    [MaxLength(1000)] string? RuleTextUk = null);
 
 public record ChoiceDto(
     Guid? Id,

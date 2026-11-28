@@ -4,6 +4,7 @@ import type { CefrLevel, Economy, StoryDetail, Tag } from '../../api/types'
 import { Crystals } from '../../components/Brand'
 import { AutoGrowTextarea } from './AutoGrowTextarea'
 import { CoverEditor } from './CoverEditor'
+import { MAX_GRAMMAR_TAGS } from './grammar'
 import { PriceInput } from './PriceInput'
 import { SaveStatusLine } from './SaveStatusLine'
 import { useAutosave } from './useAutosave'
@@ -14,9 +15,10 @@ const STORY_PRICE_STEP = 25
 const KIND_LABELS: Record<Tag['kind'], { title: string; add: string }> = {
   Genre: { title: 'Жанр', add: '+ Свій жанр' },
   Topic: { title: 'Тема', add: '+ Своя тема' },
+  Grammar: { title: 'Граматика', add: '' },
 }
 
-function toStoryForm(story: StoryDetail): StoryForm {
+export function toStoryForm(story: StoryDetail): StoryForm {
   return {
     title: story.title === DEFAULT_STORY_TITLE ? '' : story.title,
     description: story.description,
@@ -182,6 +184,8 @@ export function StoryPanel({ story, economy, tags, onTagCreated, onSaved, onDirt
   }
 
   const pendingSelected = tags.filter((t) => t.status === 'Pending' && form.tagIds.includes(t.id))
+  const grammarTags = tags.filter((t) => t.kind === 'Grammar')
+  const selectedGrammar = grammarTags.filter((t) => form.tagIds.includes(t.id)).length
 
   return (
     <form className={styles.panel} onSubmit={save}>
@@ -317,6 +321,27 @@ export function StoryPanel({ story, economy, tags, onTagCreated, onSaved, onDirt
             <TagAdder kind={kind} onCreate={createTag} />
           </div>
         ))}
+        <div className={styles.chips}>
+          <span className={styles.chipsLabel}>
+            {KIND_LABELS.Grammar.title} <small>(до {MAX_GRAMMAR_TAGS})</small>
+          </span>
+          {grammarTags.map((tag) => {
+            const selected = form.tagIds.includes(tag.id)
+            const full = !selected && selectedGrammar >= MAX_GRAMMAR_TAGS
+            return (
+              <button
+                type="button"
+                key={tag.id}
+                disabled={full}
+                title={full ? `Можна обрати не більше ${MAX_GRAMMAR_TAGS} граматичних тегів` : undefined}
+                className={`${styles.chip} ${styles.grammarChip} ${selected ? styles.chipOn : ''}`}
+                onClick={() => toggleTag(tag.id)}
+              >
+                {tag.name}
+              </button>
+            )
+          })}
+        </div>
         {pendingSelected.length > 0 && (
           <small className={styles.hint}>
             Пунктиром позначено власні теги: історія вже може їх мати, але в бібліотеці вони з'являться після перевірки модератором.

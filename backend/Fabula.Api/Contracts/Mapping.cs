@@ -5,7 +5,7 @@ namespace Fabula.Api.Contracts;
 
 public static class Mapping
 {
-    public static TagDto ToDto(this Tag tag) => new(tag.Id, tag.Name, tag.Kind, tag.Status);
+    public static TagDto ToDto(this Tag tag) => new(tag.Id, tag.Name, tag.Kind, tag.Status, tag.Code);
 
     private static IReadOnlyList<TagDto> VisibleTags(Story story, bool includePending) => story.Tags
         .Where(t => t.Status == ModerationStatus.Approved || (includePending && t.Status == ModerationStatus.Pending))
@@ -20,7 +20,8 @@ public static class Mapping
         scene.Characters.OrderBy(c => c.Position).Select(c => new CharacterDto(
             c.Position, c.StoryCharacterId, c.StoryCharacter?.Name, c.StoryCharacter?.ImageFor(c.Emotion), c.Emotion,
             c.X, c.Y, c.Scale, c.Flip)).ToList(),
-        scene.Lines.OrderBy(l => l.Order).Select(l => new LineDto(l.Id, l.Speaker, l.Text, l.Level, l.LevelScore, l.LevelCheckedAt != null)).ToList(),
+        scene.Lines.OrderBy(l => l.Order).Select(l => new LineDto(l.Id, l.Speaker, l.Text, l.Level, l.LevelScore, l.LevelCheckedAt != null, l.GrammarTags,
+            l.Kind, l.RuleTitle, l.RuleExample, l.RuleCode, l.RuleTitleUk, l.RuleTextUk)).ToList(),
         scene.Choices.OrderBy(c => c.Order).Select(c => new ChoiceDto(c.Id, c.Text, c.NextSceneId, c.PriceCrystals)).ToList(),
         scene.BackgroundFocusX,
         scene.BackgroundFocusY,

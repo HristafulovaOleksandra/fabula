@@ -218,8 +218,18 @@ public class StoryModeration(FabulaDbContext db, MlClient ml, ImageStorage image
         foreach (var scene in story.Scenes.OrderBy(s => s.Order))
         {
             items.Add(new TextItem($"Сцена «{scene.Title}»: назва", scene.Id, scene.Title));
-            items.AddRange(scene.Lines.OrderBy(l => l.Order).Select((line, index) =>
-                new TextItem($"Сцена «{scene.Title}», репліка {index + 1}", scene.Id, line.Text)));
+            foreach (var (line, index) in scene.Lines.OrderBy(l => l.Order).Select((line, index) => (line, index)))
+            {
+                var place = $"Сцена «{scene.Title}», {(line.Kind == LineKind.Rule ? "правило" : "репліка")} {index + 1}";
+                items.Add(new TextItem(place, scene.Id, line.Text));
+                if (line.Kind == LineKind.Rule)
+                {
+                    items.Add(new TextItem($"{place}: назва", scene.Id, line.RuleTitle ?? ""));
+                    items.Add(new TextItem($"{place}: приклад", scene.Id, line.RuleExample ?? ""));
+                    items.Add(new TextItem($"{place}: переклад назви", scene.Id, line.RuleTitleUk ?? ""));
+                    items.Add(new TextItem($"{place}: переклад пояснення", scene.Id, line.RuleTextUk ?? ""));
+                }
+            }
             items.AddRange(scene.Choices.OrderBy(c => c.Order).Select((choice, index) =>
                 new TextItem($"Сцена «{scene.Title}», вибір {index + 1}", scene.Id, choice.Text)));
         }

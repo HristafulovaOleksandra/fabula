@@ -26,6 +26,7 @@ public class StudioController(FabulaDbContext db) : ControllerBase
             .ToListAsync(cancellationToken);
         var ids = recent.Select(s => s.Id).ToList();
         var lines = await db.Lines.AsNoTracking()
+            .Where(line => line.Kind == LineKind.Speech)
             .Join(db.Scenes, line => line.SceneId, scene => scene.Id, (line, scene) => new { scene.StoryId, line.Level, line.LevelCheckedAt })
             .Where(l => ids.Contains(l.StoryId))
             .ToListAsync(cancellationToken);

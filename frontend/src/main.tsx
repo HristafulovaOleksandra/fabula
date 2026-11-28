@@ -5,6 +5,7 @@ import './index.css'
 import { AuthProvider } from './auth/AuthContext'
 import { Layout } from './components/Layout'
 import { RequireAuth } from './components/RequireAuth'
+import { VersionWatcher } from './components/VersionWatcher'
 import { ForgotPasswordPage, LoginPage, RegisterPage } from './pages/AuthPages'
 import { HomePage } from './pages/HomePage'
 import { AdminPage } from './pages/AdminPage'
@@ -22,6 +23,7 @@ import { StudioPage } from './pages/StudioPage'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
+      <VersionWatcher />
       <AuthProvider>
         <Routes>
           <Route element={<Layout />}>

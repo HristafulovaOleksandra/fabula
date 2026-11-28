@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { errorText, studio, type SceneForm } from '../../api/studio'
+import { errorText, isRule, studio, type LineForm, type SceneForm } from '../../api/studio'
 import type { Background, Economy, Scene, StoryDetail } from '../../api/types'
 import { AnalyzedLine, LevelBadge } from './AnalyzedLine'
 import { LineDialog } from './LineDialog'
@@ -10,6 +10,9 @@ import { useAutosave } from './useAutosave'
 import { StageEditor } from './StageEditor'
 import { CENTERED_FRAMING, SCENE_FRAME_ASPECT, sceneBackgroundFraming } from '../../components/coverFraming'
 import { FrameDialog } from '../../components/FrameDialog'
+import { storyGrammarCodes } from './grammar'
+import { RuleEditor } from './RuleEditor'
+import { emptyRule } from './ruleTemplates'
 import styles from './Editor.module.css'
 
 function toSceneForm(scene: Scene): SceneForm {
@@ -28,7 +31,21 @@ function toSceneForm(scene: Scene): SceneForm {
       scale: c.scale,
       flip: c.flip,
     })),
-    lines: scene.lines.map((l) => ({ id: l.id, speaker: l.speaker || null, text: l.text })),
+    lines: scene.lines.map((l): LineForm =>
+      isRule(l)
+        ? {
+            id: l.id,
+            speaker: null,
+            text: l.text,
+            kind: 'Rule',
+            ruleTitle: l.ruleTitle ?? '',
+            ruleExample: l.ruleExample ?? '',
+            ruleCode: l.ruleCode ?? null,
+            ruleTitleUk: l.ruleTitleUk ?? '',
+            ruleTextUk: l.ruleTextUk ?? '',
+          }
+        : { id: l.id, speaker: l.speaker || null, text: l.text },
+    ),
     choices: scene.choices.map((c) => ({ id: c.id, text: c.text, nextSceneId: c.nextSceneId, priceCrystals: c.priceCrystals })),
   }
 }
@@ -52,6 +69,8 @@ interface ScenePanelProps {
 
 function sceneProblem(form: SceneForm) {
   if (!form.title.trim()) return 'назва сцени порожня'
+  if (form.lines.some((l) => isRule(l) && !l.ruleTitle?.trim())) return 'у правила немає назви'
+  if (form.lines.some((l) => isRule(l) && !l.text.trim())) return 'у правила немає пояснення'
   if (form.lines.some((l) => !l.text.trim())) return 'є порожня репліка — допиши або видали її'
   if (form.choices.some((c) => !c.text.trim())) return 'є вибір без тексту'
   return null
@@ -84,7 +103,18 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
       const saved = await studio.saveScene(story.id, scene.id, {
         ...sent,
         title: sent.title.trim(),
-        lines: sent.lines.map((l) => ({ ...l, text: l.text.trim() })),
+        lines: sent.lines.map((l) =>
+          isRule(l)
+            ? {
+                ...l,
+                text: l.text.trim(),
+                ruleTitle: l.ruleTitle?.trim(),
+                ruleExample: l.ruleExample?.trim(),
+                ruleTitleUk: l.ruleTitleUk?.trim(),
+                ruleTextUk: l.ruleTextUk?.trim(),
+              }
+            : { ...l, text: l.text.trim() },
+        ),
         choices: sent.choices.map((c) => ({ ...c, text: c.text.trim() })),
       })
       setBaseline(withSavedIds(sent, sent, saved))
@@ -103,7 +133,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
 
   useEffect(() => {
     prefetchAnalyses(
-      scene.lines.map((l) => ({ text: l.text, narration: !l.speaker })),
+      scene.lines.filter((l) => !isRule(l)).map((l) => ({ text: l.text, narration: !l.speaker })),
       story.level,
     ).catch(() => undefined)
   }, [scene.lines, story.level])
@@ -126,6 +156,8 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
       .then(onSaved)
       .catch(() => undefined)
   }
+  const grammarCodes = storyGrammarCodes(story)
+  const setLine = (index: number, line: LineForm) => update({ ...form, lines: form.lines.map((l, i) => (i === index ? line : l)) })
   const speakers = form.characters.map((c) => castName(c.storyCharacterId)).filter(Boolean)
 
   const uploadBackground = async (file: File | undefined) => {
@@ -221,37 +253,51 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
 
       <fieldset className={styles.fieldset}>
         <legend>Репліки ({form.lines.length})</legend>
+        {form.lines.length > 0 && (
+          <p className={styles.hint}>
+            <span className={styles.inlineIcon}>⤢</span> — детальний розбір репліки.
+          </p>
+        )}
         {form.lines.map((line, index) => (
-          <div key={index} className={styles.lineRow}>
-            <div className={styles.lineSide}>
-              <select
-                value={line.speaker ?? ''}
-                onChange={(e) => update({ ...form, lines: form.lines.map((l, i) => (i === index ? { ...l, speaker: e.target.value || null } : l)) })}
-              >
-                <option value="">Оповідач</option>
-                {[...new Set([...speakers, ...(line.speaker ? [line.speaker] : [])])].map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-              <LevelBadge text={line.text} target={story.level} narration={!line.speaker} />
-            </div>
-            <AnalyzedLine
-              text={line.text}
-              target={story.level}
-              narration={!line.speaker}
-              placeholder={line.speaker ? 'Що каже персонаж англійською' : 'Опис того, що відбувається'}
-              targetWords={story.words.map((w) => w.word)}
-              allowedWords={story.allowedWords}
-              onChange={(text) => update({ ...form, lines: form.lines.map((l, i) => (i === index ? { ...l, text } : l)) })}
-              onAllow={allowWord}
-              onOpen={() => setOpenLine(index)}
-            />
+          <div key={index} className={`${styles.lineRow} ${isRule(line) ? styles.ruleRow : ''}`}>
+            {isRule(line) ? (
+              <RuleEditor line={line} storyGrammar={grammarCodes} onChange={(next) => setLine(index, next)} />
+            ) : (
+              <>
+              <div className={styles.lineSide}>
+                <select
+                  value={line.speaker ?? ''}
+                  onChange={(e) => update({ ...form, lines: form.lines.map((l, i) => (i === index ? { ...l, speaker: e.target.value || null } : l)) })}
+                >
+                  <option value="">Оповідач</option>
+                  {[...new Set([...speakers, ...(line.speaker ? [line.speaker] : [])])].map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                <LevelBadge text={line.text} target={story.level} narration={!line.speaker} />
+              </div>
+              <AnalyzedLine
+                text={line.text}
+                target={story.level}
+                narration={!line.speaker}
+                placeholder={line.speaker ? 'Що каже персонаж англійською' : 'Опис того, що відбувається'}
+                targetWords={story.words.map((w) => w.word)}
+                allowedWords={story.allowedWords}
+                grammar={grammarCodes}
+                onChange={(text) => update({ ...form, lines: form.lines.map((l, i) => (i === index ? { ...l, text } : l)) })}
+                onAllow={allowWord}
+                onOpen={() => setOpenLine(index)}
+              />
+              </>
+            )}
             <div className={styles.rowButtons}>
-              <button type="button" className={styles.iconButton} aria-label="Відкрити репліку" title="Відкрити репліку" onClick={() => setOpenLine(index)}>
-                ⤢
-              </button>
+              {!isRule(line) && (
+                <button type="button" className={styles.iconButton} aria-label="Відкрити репліку" title="Відкрити репліку" onClick={() => setOpenLine(index)}>
+                  ⤢
+                </button>
+              )}
               <button type="button" className={styles.iconButton} aria-label="Вище" onClick={() => update({ ...form, lines: move(form.lines, index, -1) })}>
                 ↑
               </button>
@@ -269,7 +315,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
             </div>
           </div>
         ))}
-        {openLine !== null && form.lines[openLine] && (
+        {openLine !== null && form.lines[openLine] && !isRule(form.lines[openLine]) && (
           <LineDialog
             line={form.lines[openLine]}
             number={openLine + 1}
@@ -277,6 +323,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
             target={story.level}
             targetWords={story.words.map((w) => w.word)}
             allowedWords={story.allowedWords}
+            grammar={grammarCodes}
             onChange={(line) => update({ ...form, lines: form.lines.map((l, i) => (i === openLine ? line : l)) })}
             onAllow={allowWord}
             onClose={() => setOpenLine(null)}
@@ -293,6 +340,13 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => update({ ...form, lines: [...form.lines, { id: null, speaker: null, text: '' }] })}>
             + Оповідь
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => update({ ...form, lines: [...form.lines, { id: null, speaker: null, kind: 'Rule', ...emptyRule(grammarCodes[0] ?? null) }] })}
+          >
+            + Правило
           </button>
         </div>
       </fieldset>

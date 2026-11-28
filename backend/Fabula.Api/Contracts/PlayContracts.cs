@@ -28,6 +28,17 @@ public record SaveWordRequest(
     [MaxLength(128)] string? Translation,
     Guid? StoryId);
 
+public record SaveRuleRequest(
+    [Required, MinLength(1), MaxLength(80)] string Title,
+    [Required, MinLength(1), MaxLength(1000)] string Text,
+    [MaxLength(300)] string? Example,
+    [MaxLength(30)] string? Code,
+    [MaxLength(80)] string? TitleUk,
+    [MaxLength(1000)] string? TextUk,
+    Guid? StoryId);
+
+public record UserRuleDto(Guid Id, string? Code, string Title, string Text, string Example, string? TitleUk, string? TextUk, string? StoryTitle, DateTime SavedAt);
+
 public record UserWordDto(
     Guid Id,
     string Word,

@@ -452,3 +452,71 @@
   justify-content: center;
   gap: 8px;
 }
+
+.ruleCard {
+  display: grid;
+  gap: 6px;
+  border-color: var(--color-success);
+  padding-top: 20px;
+}
+
+.ruleBadge {
+  position: absolute;
+  top: -16px;
+  left: 16px;
+  background: var(--color-success);
+  color: #fff;
+  border: 2.5px solid var(--color-primary);
+  border-radius: 10px;
+  padding: 1px 12px;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.ruleTitle {
+  font-size: 1.1rem;
+}
+
+.ruleText {
+  font-size: 1rem;
+}
+
+.ruleExample {
+  font-style: italic;
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.ruleActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.langSwitch {
+  position: absolute;
+  top: -16px;
+  right: 16px;
+  display: flex;
+  border: 2.5px solid var(--color-primary);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-paper);
+}
+
+.langSwitch button {
+  border: none;
+  background: none;
+  padding: 1px 10px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.langSwitch .langOn {
+  background: var(--color-primary);
+  color: var(--color-paper);
+}

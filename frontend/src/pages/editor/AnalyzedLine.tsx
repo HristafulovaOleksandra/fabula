@@ -4,6 +4,7 @@ import { pluralUk } from '../../api/wallet'
 import { findTargetWords } from '../../components/targetWords'
 import { AutoGrowTextarea } from './AutoGrowTextarea'
 import { aboveTarget, aboveTitle, useCalibration } from './certainty'
+import { grammarName, useGrammarCatalog } from './grammar'
 import { replaceWord } from './lineEdit'
 import { useLineAnalysis } from './lineAnalysis'
 import styles from './Editor.module.css'
@@ -15,6 +16,7 @@ interface AnalyzedLineProps {
   placeholder: string
   targetWords: string[]
   allowedWords: string[]
+  grammar?: string[]
   detailed?: boolean
   onChange: (text: string) => void
   onAllow: (lemma: string) => void
@@ -78,6 +80,7 @@ export function AnalyzedLine({
   placeholder,
   targetWords,
   allowedWords,
+  grammar = [],
   detailed = false,
   onChange,
   onAllow,
@@ -85,6 +88,7 @@ export function AnalyzedLine({
 }: AnalyzedLineProps) {
   const state = useLineAnalysis(text, target, narration)
   const calibration = useCalibration()
+  const catalog = useGrammarCatalog()
   const offset = text.length - text.trimStart().length
   const targets = new Set(targetWords.map((w) => w.trim().toLowerCase()))
   const allowed = new Set(allowedWords)
@@ -95,8 +99,12 @@ export function AnalyzedLine({
     (word: AnalyzedWord) => word.aboveTarget && !allowed.has(word.lemma) && !targets.has(word.lemma) && !insideTarget(word.start + offset, word.end + offset),
   )
   const flagged = state.status === 'ready' ? (state.analysis.moderation?.words ?? []) : []
-  type MarkKind = 'target' | 'hard' | FlaggedWord['kind']
-  const priority = (kind: MarkKind) => (kind === 'target' || kind === 'hard' ? 1 : 0)
+  const grammarHits = state.status === 'ready' ? (state.analysis.grammar ?? []) : []
+  const grammarSpans = detailed
+    ? grammarHits.filter((hit) => grammar.includes(hit.tag)).flatMap((hit) => hit.spans.map((span) => ({ start: span.start + offset, end: span.end + offset })))
+    : []
+  type MarkKind = 'target' | 'hard' | 'grammar' | FlaggedWord['kind']
+  const priority = (kind: MarkKind) => (kind === 'grammar' ? 2 : kind === 'target' || kind === 'hard' ? 1 : 0)
   const marked: { start: number; end: number; kind: MarkKind }[] = [
     ...flagged.map((word) => ({
       start: word.start + offset,
@@ -113,6 +121,7 @@ export function AnalyzedLine({
       end: word.end + offset,
       kind: 'hard' as const,
     })),
+    ...grammarSpans.map((span) => ({ ...span, kind: 'grammar' as const })),
   ].sort((a, b) => a.start - b.start || priority(a.kind) - priority(b.kind))
 
   const segments: { text: string; kind: MarkKind | null }[] = []
@@ -153,7 +162,18 @@ export function AnalyzedLine({
       <div className={styles.highlightMirror} aria-hidden="true">
         {segments.map((segment, index) =>
           segment.kind ? (
-            <mark key={index} className={segment.kind === 'target' ? styles.targetMark : segment.kind === 'hard' ? undefined : styles[`flag_${segment.kind}`]}>
+            <mark
+              key={index}
+              className={
+                segment.kind === 'target'
+                  ? styles.targetMark
+                  : segment.kind === 'grammar'
+                    ? styles.grammarMark
+                    : segment.kind === 'hard'
+                      ? undefined
+                      : styles[`flag_${segment.kind}`]
+              }
+            >
               {segment.text}
             </mark>
           ) : (
@@ -278,6 +298,40 @@ export function AnalyzedLine({
               Ці слова складніші за рівень історії {target}, але не підсвічуються як складні. Модель рівня все одно їх враховує, тому бейдж репліки може бути
               вищим за {target}.
             </p>
+          )}
+        </section>
+      )}
+      {state.status === 'ready' && (
+        <section className={styles.lineSection}>
+          <h4>Граматика</h4>
+          {grammar.length > 0 && (
+            <div className={styles.grammarChips}>
+              {grammar.map((code) => {
+                const found = grammarHits.some((hit) => hit.tag === code)
+                return (
+                  <span
+                    key={code}
+                    className={`${styles.grammarTagChip} ${found ? styles.grammarFound : styles.grammarMissing}`}
+                    title={found ? 'Граматика історії є в цій репліці' : 'Граматики історії в цій репліці немає'}
+                  >
+                    {grammarName(catalog, code)}
+                  </span>
+                )
+              })}
+            </div>
+          )}
+          {grammarSpans.length > 0 && <p className={styles.hint}>Зеленим підкреслено слова граматики історії.</p>}
+          {grammarHits.some((hit) => !grammar.includes(hit.tag)) ? (
+            <p className={styles.hint}>
+              {grammar.length > 0 ? 'Ще модель бачить: ' : 'Модель бачить: '}
+              {grammarHits
+                .filter((hit) => !grammar.includes(hit.tag))
+                .map((hit) => grammarName(catalog, hit.tag))
+                .join(', ')}
+              .
+            </p>
+          ) : (
+            grammarHits.length === 0 && <p className={styles.hint}>Модель не знайшла граматичних конструкцій зі списку.</p>
           )}
         </section>
       )}

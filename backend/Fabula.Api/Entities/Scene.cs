@@ -89,6 +89,13 @@ public class Line
     public CefrLevel? Level { get; set; }
     public double? LevelScore { get; set; }
     public DateTime? LevelCheckedAt { get; set; }
+    public List<string> GrammarTags { get; set; } = [];
+    public LineKind Kind { get; set; } = LineKind.Speech;
+    public string? RuleTitle { get; set; }
+    public string? RuleExample { get; set; }
+    public string? RuleCode { get; set; }
+    public string? RuleTitleUk { get; set; }
+    public string? RuleTextUk { get; set; }
 }
 
 public class Choice

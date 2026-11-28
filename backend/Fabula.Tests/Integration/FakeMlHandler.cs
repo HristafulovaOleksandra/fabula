@@ -19,6 +19,7 @@ public class FakeMlHandler : HttpMessageHandler
         {
             "/health" => new JsonObject { ["status"] = "ok", ["model"] = "fake-model" },
             "/calibration" => new JsonObject(),
+            "/grammar" => new JsonObject { ["model"] = "fake-grammar", ["tags"] = new JsonArray("questions", "future_will"), ["baseRates"] = new JsonObject { ["questions"] = 0.3, ["future_will"] = 0.08 } },
             "/moderate/image" => Moderation("6+", "ok"),
             "/moderate/texts" => new JsonObject { ["results"] = new JsonArray(Texts(body).Select(text => (JsonNode)ModerateText(text)).ToArray()) },
             "/analyze" => new JsonObject
@@ -67,7 +68,20 @@ public class FakeMlHandler : HttpMessageHandler
         return lower.Contains(RudeWord) ? Moderation("12+", "ok") : Moderation("6+", "ok");
     }
 
-    private static JsonObject Analyze(string text)
+    private static IEnumerable<string> Grammar(string text)
+    {
+        if (text.Contains('?'))
+        {
+            yield return "questions";
+        }
+
+        if (text.Contains(" will ", StringComparison.OrdinalIgnoreCase))
+        {
+            yield return "future_will";
+        }
+    }
+
+        private static JsonObject Analyze(string text)
     {
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
         var tooShort = words < 3;
@@ -81,7 +95,13 @@ public class FakeMlHandler : HttpMessageHandler
             ["scale"] = "dialogue",
             ["tooShort"] = tooShort,
             ["sentences"] = new JsonArray(),
-            ["words"] = new JsonArray()
+            ["words"] = new JsonArray(),
+            ["grammar"] = new JsonArray(Grammar(text).Select(tag => (JsonNode)new JsonObject
+            {
+                ["tag"] = tag,
+                ["probability"] = 0.95,
+                ["spans"] = new JsonArray()
+            }).ToArray())
         };
     }
 }

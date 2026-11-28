@@ -119,7 +119,7 @@ export function StoryIntroPage() {
           <span className="level-badge">{story.level}</span>
           {story.ageRating !== 'All' && <span className="age-badge">{AGE_LABELS[story.ageRating]}</span>}
           {story.tags.map((tag) => (
-            <span key={tag.id} className={styles.tag}>
+            <span key={tag.id} className={tag.kind === 'Grammar' ? styles.grammarTag : styles.tag} title={tag.kind === 'Grammar' ? 'Граматика історії' : undefined}>
               {tag.name}
             </span>
           ))}

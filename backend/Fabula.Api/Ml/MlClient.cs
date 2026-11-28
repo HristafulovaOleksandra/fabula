@@ -15,6 +15,10 @@ public record MlTextModerations(IReadOnlyList<MlTextModeration> Results);
 
 public record MlImageModeration(string Age, string Verdict, IReadOnlyList<string> Reasons);
 
+public record MlGrammarSpan(int Start, int End);
+
+public record MlGrammar(string Tag, double Probability, IReadOnlyList<MlGrammarSpan> Spans);
+
 public record MlLine(
     MlTextModeration? Moderation,
     string? Level,
@@ -23,9 +27,10 @@ public record MlLine(
     string Scale,
     bool TooShort,
     IReadOnlyList<MlSentence> Sentences,
-    IReadOnlyList<MlWord> Words);
+    IReadOnlyList<MlWord> Words,
+    IReadOnlyList<MlGrammar>? Grammar = null);
 
-public record MlAnalysis(string Model, IReadOnlyList<MlLine> Results);
+public record MlAnalysis(string Model, IReadOnlyList<MlLine> Results, string? GrammarModel = null);
 
 public class MlClient(HttpClient http, ILogger<MlClient> logger)
 {
@@ -108,11 +113,15 @@ public class MlClient(HttpClient http, ILogger<MlClient> logger)
         }
     }
 
-    public async Task<System.Text.Json.Nodes.JsonNode?> CalibrationAsync(CancellationToken cancellationToken)
+    public Task<System.Text.Json.Nodes.JsonNode?> CalibrationAsync(CancellationToken cancellationToken) => GetJsonAsync("/calibration", cancellationToken);
+
+    public Task<System.Text.Json.Nodes.JsonNode?> GrammarAsync(CancellationToken cancellationToken) => GetJsonAsync("/grammar", cancellationToken);
+
+    private async Task<System.Text.Json.Nodes.JsonNode?> GetJsonAsync(string path, CancellationToken cancellationToken)
     {
         try
         {
-            return await http.GetFromJsonAsync<System.Text.Json.Nodes.JsonNode>("/calibration", cancellationToken);
+            return await http.GetFromJsonAsync<System.Text.Json.Nodes.JsonNode>(path, cancellationToken);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {

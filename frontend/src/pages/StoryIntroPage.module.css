@@ -27,6 +27,15 @@
   padding: 2px 10px;
 }
 
+.grammarTag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-success);
+  border: 2px solid var(--color-success);
+  border-radius: 999px;
+  padding: 0 10px;
+}
+
 .small {
   font-size: 0.9rem;
   color: var(--color-text-soft);

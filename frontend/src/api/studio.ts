@@ -1,5 +1,5 @@
 import { api, ApiError, tokenStore } from './client'
-import type { Background, CefrLevel, CharacterPosition, CharacterState, Economy, LineAnalysis, Scene, StoryCharacter, StoryDetail, StorySummary, StoryVisibility, StoryWord, Tag } from './types'
+import type { Background, CefrLevel, CharacterPosition, CharacterState, Economy, GrammarInfo, LineAnalysis, LineKind, Scene, StoryCharacter, StoryDetail, StorySummary, StoryVisibility, StoryWord, Tag } from './types'
 
 export interface StoryForm {
   title: string
@@ -31,6 +31,20 @@ export interface ScenePlacement {
   flip: boolean
 }
 
+export interface LineForm {
+  id: string | null
+  speaker: string | null
+  text: string
+  kind?: LineKind
+  ruleTitle?: string | null
+  ruleExample?: string | null
+  ruleCode?: string | null
+  ruleTitleUk?: string | null
+  ruleTextUk?: string | null
+}
+
+export const isRule = (line: { kind?: LineKind }) => line.kind === 'Rule'
+
 export interface SceneForm {
   title: string
   backgroundId: string | null
@@ -38,7 +52,7 @@ export interface SceneForm {
   backgroundFocusY: number
   backgroundZoom: number
   characters: ScenePlacement[]
-  lines: { id: string | null; speaker: string | null; text: string }[]
+  lines: LineForm[]
   choices: { id: string | null; text: string; nextSceneId: string | null; priceCrystals: number }[]
 }
 
@@ -63,6 +77,7 @@ export const studio = {
   myStories: () => api<StorySummary[]>('/stories?mine=true'),
   story: (id: string) => api<StoryDetail>(`/stories/${id}`),
   tags: () => api<Tag[]>('/tags/available'),
+  grammarInfo: () => api<GrammarInfo>('/ml/grammar'),
   economy: () => api<Economy>('/economy'),
   analyze: (texts: string[], level: CefrLevel, narration: boolean[]) =>
     api<{ model: string; results: LineAnalysis[] }>('/ml/analyze', { method: 'POST', body: { texts, level, narration } }).then((r) => r.results),

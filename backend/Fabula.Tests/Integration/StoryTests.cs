@@ -26,6 +26,143 @@ public class StoryTests(FabulaFactory factory)
     }
 
     [Fact]
+    public async Task SavingScene_StoresGrammarTags_AndKeepsThemForUnchangedText()
+    {
+        var author = await api.Register("Author");
+        var story = await api.CreateStory(author, firstLine: "Excuse me, I need a ticket.", secondLine: "Will you show me your ticket?");
+
+        var full = await api.Get($"/stories/{story.Id}", author.Token);
+        var guard = Lines(full.Json).Single(l => l["text"]!.GetValue<string>().StartsWith("Will"));
+        var anna = Lines(full.Json).Single(l => l["text"]!.GetValue<string>().StartsWith("Excuse"));
+
+        Assert.Equal(["questions"], guard["grammarTags"]!.AsArray().Select(t => t!.GetValue<string>()));
+        Assert.Empty(anna["grammarTags"]!.AsArray());
+
+        var resave = await api.Put($"/stories/{story.Id}/scenes/{story.EndSceneId}", new
+        {
+            title = "End",
+            characters = Array.Empty<object>(),
+            lines = new object[] { new { id = guard["id"]!.GetValue<Guid>(), speaker = "Guard", text = "Will you show me your ticket?" }, new { speaker = "Guard", text = "I will wait here for you." } },
+            choices = Array.Empty<object>()
+        }, author.Token);
+
+        var lines = resave.Json["lines"]!.AsArray();
+        Assert.Equal(["questions"], lines[0]!["grammarTags"]!.AsArray().Select(t => t!.GetValue<string>()));
+        Assert.Equal(["future_will"], lines[1]!["grammarTags"]!.AsArray().Select(t => t!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task RuleLines_AreSavedWithoutRating_AndStudentsKeepRulesInDictionary()
+    {
+        var author = await api.Register("Author");
+        var student = await api.Register();
+        var story = await api.CreateStory(author);
+
+        var unknownCode = await api.Put($"/stories/{story.Id}/scenes/{story.EndSceneId}", new
+        {
+            title = "End",
+            characters = Array.Empty<object>(),
+            lines = new object[] { new { kind = "Rule", text = "Пояснення", ruleTitle = "Правило", ruleCode = "future_perfect" } },
+            choices = Array.Empty<object>()
+        }, author.Token);
+        Assert.Equal(HttpStatusCode.BadRequest, unknownCode.Status);
+
+        var noTitle = await api.Put($"/stories/{story.Id}/scenes/{story.EndSceneId}", new
+        {
+            title = "End",
+            characters = Array.Empty<object>(),
+            lines = new object[] { new { kind = "Rule", text = "Пояснення" } },
+            choices = Array.Empty<object>()
+        }, author.Token);
+        Assert.Equal(HttpStatusCode.BadRequest, noTitle.Status);
+
+        var saved = await api.Put($"/stories/{story.Id}/scenes/{story.EndSceneId}", new
+        {
+            title = "End",
+            characters = Array.Empty<object>(),
+            lines = new object[]
+            {
+                new { speaker = "Guard", text = "Will you show me your ticket?" },
+                new { kind = "Rule", speaker = "Guard", text = "Finished actions in the past.", ruleTitle = "Past Simple", ruleExample = "I lost it yesterday.", ruleCode = "past_simple", ruleTitleUk = "Минулий час", ruleTextUk = "Дія в минулому." }
+            },
+            choices = Array.Empty<object>()
+        }, author.Token);
+        Assert.Equal(HttpStatusCode.OK, saved.Status);
+        var rule = saved.Json["lines"]!.AsArray()[1]!;
+        Assert.Equal("Rule", rule["kind"]!.GetValue<string>());
+        Assert.Equal("", rule["speaker"]!.GetValue<string>());
+        Assert.False(rule["levelChecked"]!.GetValue<bool>());
+        Assert.Equal("past_simple", rule["ruleCode"]!.GetValue<string>());
+        Assert.Equal("Дія в минулому.", rule["ruleTextUk"]!.GetValue<string>());
+        Assert.True(saved.Json["lines"]!.AsArray()[0]!["levelChecked"]!.GetValue<bool>());
+
+        var rated = await api.Post($"/stories/{story.Id}/rate-lines", null, author.Token);
+        Assert.Equal(0, rated.Json["pending"]!.GetValue<int>());
+
+        var first = await api.Post("/rules", new { title = "Past Simple", text = "Finished actions.", example = "I lost it.", code = "past_simple", titleUk = "Минулий час", textUk = "Дія в минулому.", storyId = story.Id }, student.Token);
+        var again = await api.Post("/rules", new { title = "Past Simple", text = "Updated explanation.", textUk = "Оновлене пояснення.", storyId = story.Id }, student.Token);
+        Assert.Equal(first.Json["id"]!.GetValue<Guid>(), again.Json["id"]!.GetValue<Guid>());
+
+        var mine = (await api.Get("/rules", student.Token)).Json.AsArray();
+        Assert.Single(mine);
+        Assert.Equal("Updated explanation.", mine[0]!["text"]!.GetValue<string>());
+        Assert.Equal("Оновлене пояснення.", mine[0]!["textUk"]!.GetValue<string>());
+        Assert.Empty((await api.Get("/rules", author.Token)).Json.AsArray());
+
+        var foreign = await api.Delete($"/rules/{first.Json["id"]}", token: author.Token);
+        Assert.Equal(HttpStatusCode.NotFound, foreign.Status);
+        var removed = await api.Delete($"/rules/{first.Json["id"]}", token: student.Token);
+        Assert.Equal(HttpStatusCode.NoContent, removed.Status);
+    }
+
+    [Fact]
+    public async Task GrammarTags_AreFixed_LimitedToThree_AndFilterTheLibrary()
+    {
+        var author = await api.Register("Author");
+        var student = await api.Register();
+        var grammar = (await api.Get("/tags")).Json.AsArray().Where(t => t!["kind"]!.GetValue<string>() == "Grammar").ToList();
+        var ids = grammar.Select(t => t!["id"]!.GetValue<int>()).ToList();
+
+        Assert.Equal(16, grammar.Count);
+        Assert.Contains(grammar, t => t!["code"]!.GetValue<string>() == "past_simple" && t["name"]!.GetValue<string>() == "Past Simple");
+
+        var custom = await api.Post("/tags", new { name = "Future Perfect", kind = "Grammar" }, author.Token);
+        Assert.Equal(HttpStatusCode.BadRequest, custom.Status);
+
+        var story = await api.CreateStory(author);
+        var full = (await api.Get($"/stories/{story.Id}", author.Token)).Json;
+        object Body(IEnumerable<int> tagIds) => new
+        {
+            title = full["title"]!.GetValue<string>(),
+            description = "",
+            level = "A2",
+            priceCrystals = 0,
+            tagIds = tagIds.Prepend(1).ToArray(),
+            words = Array.Empty<object>()
+        };
+        var tooMany = await api.Put($"/stories/{story.Id}", Body(ids.Take(4)), author.Token);
+        var three = await api.Put($"/stories/{story.Id}", Body(ids.Take(3)), author.Token);
+        await api.Post($"/stories/{story.Id}/publish", null, author.Token);
+        var withGrammar = await api.Get($"/stories?grammarId={ids[0]}", student.Token);
+        var otherGrammar = await api.Get($"/stories?grammarId={ids[5]}", student.Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, tooMany.Status);
+        Assert.Equal(HttpStatusCode.OK, three.Status);
+        Assert.Contains(withGrammar.Json.AsArray(), s => s!["id"]!.GetValue<Guid>() == story.Id);
+        Assert.DoesNotContain(otherGrammar.Json.AsArray(), s => s!["id"]!.GetValue<Guid>() == story.Id);
+    }
+
+    [Fact]
+    public async Task GrammarInfo_IsProxiedForAuthors()
+    {
+        var author = await api.Register("Author");
+        var info = await api.Get("/ml/grammar", author.Token);
+
+        Assert.Equal(HttpStatusCode.OK, info.Status);
+        Assert.Equal("fake-grammar", info.Json["model"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Draft_IsHiddenUntilPublished()
     {
         var author = await api.Register("Author");

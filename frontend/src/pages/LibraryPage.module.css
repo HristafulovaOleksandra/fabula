@@ -33,7 +33,7 @@
 
 .toolbar {
   display: grid;
-  grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(150px, 1fr));
+  grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(140px, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }

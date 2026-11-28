@@ -16,6 +16,7 @@ interface Filters {
   level: CefrLevel | null
   genreId: number | null
   topicId: number | null
+  grammarId: number | null
   q: string
   sort: Sort
 }
@@ -25,6 +26,7 @@ function queryString(filters: Filters) {
   if (filters.level) params.set('level', filters.level)
   if (filters.genreId) params.set('genreId', String(filters.genreId))
   if (filters.topicId) params.set('topicId', String(filters.topicId))
+  if (filters.grammarId) params.set('grammarId', String(filters.grammarId))
   if (filters.q) params.set('q', filters.q)
   if (filters.sort !== 'new') params.set('sort', filters.sort)
   const text = params.toString()
@@ -75,7 +77,7 @@ function ForYouSection() {
 
 export function LibraryPage() {
   const { user } = useAuth()
-  const [filters, setFilters] = useState<Filters>({ level: null, genreId: null, topicId: null, q: '', sort: 'new' })
+  const [filters, setFilters] = useState<Filters>({ level: null, genreId: null, topicId: null, grammarId: null, q: '', sort: 'new' })
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim(), 350)
   const [completed, setCompleted] = useState<Set<string>>(new Set())
@@ -95,7 +97,7 @@ export function LibraryPage() {
   const current = result?.key === key ? result : null
   const stories = current?.stories ?? null
   const error = current?.error ?? null
-  const filtered = Boolean(active.level || active.genreId || active.topicId || active.q)
+  const filtered = Boolean(active.level || active.genreId || active.topicId || active.grammarId || active.q)
 
   useEffect(() => {
     api<Tag[]>('/tags')
@@ -127,6 +129,7 @@ export function LibraryPage() {
   const shownAuthors = q.length >= 2 && authors.q === q ? authors.list : []
   const genres = tags.filter((tag) => tag.kind === 'Genre')
   const topics = tags.filter((tag) => tag.kind === 'Topic')
+  const grammar = tags.filter((tag) => tag.kind === 'Grammar')
   const update = (changes: Partial<Filters>) => setFilters((value) => ({ ...value, ...changes }))
 
   return (
@@ -153,6 +156,14 @@ export function LibraryPage() {
         <select value={filters.topicId ?? ''} onChange={(e) => update({ topicId: e.target.value ? Number(e.target.value) : null })} aria-label="Тема">
           <option value="">Усі теми</option>
           {topics.map((tag) => (
+            <option key={tag.id} value={tag.id}>
+              {tag.name}
+            </option>
+          ))}
+        </select>
+        <select value={filters.grammarId ?? ''} onChange={(e) => update({ grammarId: e.target.value ? Number(e.target.value) : null })} aria-label="Граматика">
+          <option value="">Уся граматика</option>
+          {grammar.map((tag) => (
             <option key={tag.id} value={tag.id}>
               {tag.name}
             </option>

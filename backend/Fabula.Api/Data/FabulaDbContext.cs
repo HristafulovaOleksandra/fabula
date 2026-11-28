@@ -17,6 +17,7 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
     public DbSet<Line> Lines => Set<Line>();
     public DbSet<Choice> Choices => Set<Choice>();
     public DbSet<UserWord> UserWords => Set<UserWord>();
+    public DbSet<UserRule> UserRules => Set<UserRule>();
     public DbSet<GameSession> GameSessions => Set<GameSession>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<StoryRating> StoryRatings => Set<StoryRating>();
@@ -44,6 +45,7 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
         builder.Properties<AgeRating>().HaveConversion<string>().HaveMaxLength(8);
         builder.Properties<StoryVisibility>().HaveConversion<string>().HaveMaxLength(8);
         builder.Properties<ModerationVerdict>().HaveConversion<string>().HaveMaxLength(8);
+        builder.Properties<LineKind>().HaveConversion<string>().HaveMaxLength(8);
     }
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -57,6 +59,7 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
             user.Property(u => u.DisplayName).HasMaxLength(100);
             user.HasOne(u => u.Streak).WithOne().HasForeignKey<Streak>(s => s.UserId);
             user.HasMany(u => u.Words).WithOne().HasForeignKey(w => w.UserId);
+            user.HasMany(u => u.Rules).WithOne().HasForeignKey(r => r.UserId);
         });
 
         model.Entity<Story>(story =>
@@ -82,6 +85,8 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
         {
             tag.HasIndex(t => t.Name).IsUnique();
             tag.Property(t => t.Name).HasMaxLength(50);
+            tag.Property(t => t.Code).HasMaxLength(30);
+            tag.HasIndex(t => t.Code).IsUnique();
             tag.HasData(SeedTags());
         });
 
@@ -113,6 +118,24 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
             state.HasIndex(s => new { s.StoryCharacterId, s.Key }).IsUnique();
         });
         model.Entity<UserWord>().HasIndex(w => new { w.UserId, w.Lemma }).IsUnique();
+        model.Entity<UserRule>(rule =>
+        {
+            rule.HasIndex(r => new { r.UserId, r.Title }).IsUnique();
+            rule.Property(r => r.Title).HasMaxLength(80);
+            rule.Property(r => r.Text).HasMaxLength(1000);
+            rule.Property(r => r.Example).HasMaxLength(300);
+            rule.Property(r => r.Code).HasMaxLength(30);
+            rule.Property(r => r.TitleUk).HasMaxLength(80);
+            rule.Property(r => r.TextUk).HasMaxLength(1000);
+        });
+        model.Entity<Line>(line =>
+        {
+            line.Property(l => l.RuleTitle).HasMaxLength(80);
+            line.Property(l => l.RuleExample).HasMaxLength(300);
+            line.Property(l => l.RuleCode).HasMaxLength(30);
+            line.Property(l => l.RuleTitleUk).HasMaxLength(80);
+            line.Property(l => l.RuleTextUk).HasMaxLength(1000);
+        });
         model.Entity<Streak>().HasKey(s => s.UserId);
         model.Entity<Transaction>().HasIndex(t => new { t.UserId, t.CreatedAt });
         model.Entity<Transaction>().HasIndex(t => new { t.UserId, t.StoryId, t.Reason });

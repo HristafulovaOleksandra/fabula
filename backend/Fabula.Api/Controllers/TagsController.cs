@@ -42,6 +42,11 @@ public partial class TagsController(FabulaDbContext db, MlClient ml) : Controlle
     [HttpPost]
     public async Task<ActionResult<TagDto>> Create(CreateTagRequest request, CancellationToken cancellationToken)
     {
+        if (request.Kind == TagKind.Grammar)
+        {
+            return ValidationProblem("Граматичні теги — фіксований список, власні створити не можна.");
+        }
+
         var name = Spaces().Replace(request.Name.Trim(), " ");
         if (!AllowedName().IsMatch(name))
         {
