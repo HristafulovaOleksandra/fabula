@@ -229,6 +229,9 @@ namespace Fabula.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("uuid[]");
 
+                    b.Property<bool>("Completed")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("CrystalsEarned")
                         .HasColumnType("integer");
 
@@ -1171,6 +1174,38 @@ namespace Fabula.Api.Data.Migrations
                     b.ToTable("UserWords");
                 });
 
+            modelBuilder.Entity("Fabula.Api.Entities.WordAnswer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Correct")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Lemma")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserWordId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserWordId");
+
+                    b.HasIndex("UserId", "AnsweredAt");
+
+                    b.ToTable("WordAnswers");
+                });
+
             modelBuilder.Entity("StoryTag", b =>
                 {
                     b.Property<Guid>("StoriesId")
@@ -1403,6 +1438,20 @@ namespace Fabula.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Fabula.Api.Entities.WordAnswer", b =>
+                {
+                    b.HasOne("Fabula.Api.Entities.User", null)
+                        .WithMany("WordAnswers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Fabula.Api.Entities.UserWord", null)
+                        .WithMany()
+                        .HasForeignKey("UserWordId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("StoryTag", b =>
                 {
                     b.HasOne("Fabula.Api.Entities.Story", null)
@@ -1450,6 +1499,8 @@ namespace Fabula.Api.Data.Migrations
                     b.Navigation("Stories");
 
                     b.Navigation("Streak");
+
+                    b.Navigation("WordAnswers");
 
                     b.Navigation("Words");
                 });

@@ -663,6 +663,42 @@ export interface ChoiceMistake {
   correct: string[]
 }
 
+export type StatsPeriod = 'Month' | 'All'
+
+export interface StoryStats {
+  storyId: string
+  title: string
+  level: CefrLevel
+  finishedAt: string
+  seconds: number
+  newWords: number
+  learnedWords: number
+  understandingCorrect: number
+  understandingTotal: number
+  hard: boolean
+}
+
+export interface StudentStats {
+  username: string
+  period: StatsPeriod
+  from: string | null
+  storiesCompleted: number
+  attempts: number
+  averageSeconds: number | null
+  understandingCorrect: number
+  understandingTotal: number
+  wordsAdded: number
+  wordsLearned: number
+  wordsInDictionary: number
+  quizAnswers: number
+  quizCorrect: number
+  activeDays: number
+  currentStreak: number
+  longestStreak: number
+  hardWordsThreshold: number
+  stories: StoryStats[]
+}
+
 export type NotificationKind = 'AssignmentGiven' | 'AssignmentCompleted' | 'Invitation' | 'InvitationAccepted'
 
 export interface AppNotification {

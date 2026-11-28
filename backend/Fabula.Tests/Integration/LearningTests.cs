@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Fabula.Api.Placement;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -217,5 +217,56 @@ public class LearningTests(FabulaFactory factory)
         Assert.Equal(1, (await api.Get("/notifications", teacher.Token)).Json["unread"]!.GetValue<int>());
         await api.Post("/notifications/read-all", null, student.Token);
         Assert.Equal(0, (await api.Get("/notifications", student.Token)).Json["unread"]!.GetValue<int>());
+    }
+    [Fact]
+    public async Task StudentStats_CountStoriesWordsAndQuiz_ForStudentAndTeacherOnly()
+    {
+        var teacher = await api.Register("Author");
+        var student = await api.Register();
+        var stranger = await api.Register("Author");
+        var story = await PublishedStory(teacher);
+
+        var empty = await api.Get("/stats", student.Token);
+        Assert.Equal(0, empty.Json["storiesCompleted"]!.GetValue<int>());
+        Assert.Null(empty.Json["averageSeconds"]);
+
+        var words = new[] { "ticket", "office", "cafe", "platform", "train", "guard", "luggage", "timetable" };
+        foreach (var word in words)
+        {
+            await api.Post("/words", new { word, translation = "переклад", storyId = story.Id }, student.Token);
+        }
+
+        await api.Play(student, story);
+        var ticket = (await api.Get("/words", student.Token)).Json.AsArray().First(w => w!["word"]!.GetValue<string>() == "ticket")!;
+        await api.Post($"/words/{ticket["id"]}/answer", new { direction = "UkrainianToEnglish", answer = "ticket" }, student.Token);
+        await api.Post($"/words/{ticket["id"]}/answer", new { direction = "UkrainianToEnglish", answer = "train" }, student.Token);
+        await api.Put($"/words/{ticket["id"]}/known", new { known = true }, student.Token);
+
+        var month = await api.Get("/stats?period=month", student.Token);
+        Assert.Equal(HttpStatusCode.OK, month.Status);
+        Assert.Equal("Month", month.Json["period"]!.GetValue<string>());
+        Assert.Equal(1, month.Json["storiesCompleted"]!.GetValue<int>());
+        Assert.Equal(8, month.Json["wordsAdded"]!.GetValue<int>());
+        Assert.Equal(1, month.Json["wordsLearned"]!.GetValue<int>());
+        Assert.Equal(2, month.Json["quizAnswers"]!.GetValue<int>());
+        Assert.Equal(1, month.Json["quizCorrect"]!.GetValue<int>());
+        var row = month.Json["stories"]!.AsArray().Single()!;
+        Assert.Equal(8, row["newWords"]!.GetValue<int>());
+        Assert.Equal(1, row["learnedWords"]!.GetValue<int>());
+        Assert.True(row["hard"]!.GetValue<bool>());
+
+        var invitation = await api.Post("/teaching/invitations", new { emailOrUsername = student.Username }, teacher.Token);
+        var beforeAccept = await api.Get($"/stats/students/{student.Id}", teacher.Token);
+        await api.Post($"/teaching/links/{invitation.Json["id"]!.GetValue<Guid>()}/accept", null, student.Token);
+        var asTeacher = await api.Get($"/stats/students/{student.Id}?period=all", teacher.Token);
+        var asStranger = await api.Get($"/stats/students/{student.Id}", stranger.Token);
+        Assert.Equal(HttpStatusCode.NotFound, beforeAccept.Status);
+        Assert.Equal(HttpStatusCode.OK, asTeacher.Status);
+        Assert.Equal(student.Username, asTeacher.Json["username"]!.GetValue<string>());
+        Assert.Equal(8, asTeacher.Json["wordsInDictionary"]!.GetValue<int>());
+        Assert.Equal(HttpStatusCode.NotFound, asStranger.Status);
+
+        var deleted = await api.Delete("/profile", new { password = Api.Password }, student.Token);
+        Assert.Equal(HttpStatusCode.NoContent, deleted.Status);
     }
 }

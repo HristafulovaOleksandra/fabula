@@ -2,19 +2,12 @@ import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import type { AssignmentReport as Report, ReportWord } from '../api/types'
 import { pluralUk } from '../api/wallet'
-import { formatDue } from './assignmentFormat'
+import { formatDue, formatDuration } from './assignmentFormat'
 import { ArrowRight } from './Brand'
 import styles from './Assignments.module.css'
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
-}
-
-function formatDuration(seconds: number) {
-  const minutes = Math.floor(seconds / 60)
-  const rest = seconds % 60
-  if (minutes === 0) return `${rest} с`
-  return rest === 0 ? `${minutes} хв` : `${minutes} хв ${rest} с`
 }
 
 function quizText(word: ReportWord) {

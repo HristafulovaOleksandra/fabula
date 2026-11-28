@@ -176,6 +176,7 @@ public class WordsController(FabulaDbContext db, WordDictionary dictionary) : Co
             word.MarkedKnown = false;
         }
 
+        db.WordAnswers.Add(new WordAnswer { UserId = word.UserId, UserWordId = word.Id, Lemma = word.Lemma, Correct = correct, AnsweredAt = now });
         await db.SaveChangesAsync(cancellationToken);
         return Ok(new QuizAnswerDto(correct, expected, word.CorrectInRow, word.LearnedAt is not null));
     }

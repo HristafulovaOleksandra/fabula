@@ -17,6 +17,7 @@ import { EditorPage } from './pages/EditorPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlayerPage } from './pages/PlayerPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { StatsPage } from './pages/StatsPage'
 import { StoryIntroPage } from './pages/StoryIntroPage'
 import { StudioPage } from './pages/StudioPage'
 
@@ -47,6 +48,22 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireAuth>
                   <DictionaryPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="stats"
+              element={
+                <RequireAuth>
+                  <StatsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="stats/:studentId"
+              element={
+                <RequireAuth>
+                  <StatsPage />
                 </RequireAuth>
               }
             />

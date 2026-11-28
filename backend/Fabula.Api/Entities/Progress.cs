@@ -47,6 +47,17 @@ public class GameSession
     public List<Guid> ScenePath { get; set; } = [];
     public List<Guid> ChoiceIds { get; set; } = [];
     public int CrystalsEarned { get; set; }
+    public bool Completed { get; set; }
+}
+
+public class WordAnswer
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public Guid? UserWordId { get; set; }
+    public required string Lemma { get; set; }
+    public bool Correct { get; set; }
+    public DateTime AnsweredAt { get; set; }
 }
 
 public class Transaction

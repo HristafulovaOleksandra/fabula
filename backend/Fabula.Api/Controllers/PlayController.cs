@@ -191,6 +191,7 @@ public class PlayController(FabulaDbContext db, WalletService wallet, EconomySet
         if (session.FinishedAt is null)
         {
             session.FinishedAt = DateTime.UtcNow;
+            session.Completed = completed;
             if (completed && !IsFree(story))
             {
                 var firstTime = !await db.Transactions.AnyAsync(

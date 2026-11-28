@@ -456,6 +456,11 @@ function StudentsSection({ onChanged, onAssigned }: { onChanged: () => Promise<v
                   Призначити історію
                 </button>
               )}
+              {link.status === 'Accepted' && (
+                <Link to={`/stats/${link.student.id}`} className={styles.linkButton}>
+                  Статистика
+                </Link>
+              )}
               <button type="button" className={styles.linkButton} onClick={() => remove(link.id)}>
                 {link.status === 'Pending' ? 'Скасувати' : 'Прибрати'}
               </button>
@@ -642,6 +647,9 @@ function LevelSection({ user }: { user: User }) {
         </Link>
         <Link to="/welcome?step=topics" className="btn btn-ghost">
           Змінити теми
+        </Link>
+        <Link to="/stats" className="btn btn-ghost">
+          Моя статистика
         </Link>
       </div>
     </section>
