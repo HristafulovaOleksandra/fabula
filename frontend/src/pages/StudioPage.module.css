@@ -24,6 +24,11 @@
   color: var(--color-success);
 }
 
+.Private {
+  background: #dde2f3;
+  color: var(--color-primary);
+}
+
 .Blocked {
   background: #f8d3cf;
   color: var(--color-accent);

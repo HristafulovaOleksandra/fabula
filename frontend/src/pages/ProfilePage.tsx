@@ -695,7 +695,7 @@ export function ProfilePage() {
       <AvatarSection user={user} onChanged={refresh} />
       {!user.birthDate && <BirthDateSection onChanged={refresh} />}
       {user.role === 'Student' && <LevelSection user={user} />}
-      <WalletSection />
+      {user.role !== 'Admin' && <WalletSection />}
       <NameSection key={`${user.displayName}-${user.nameVisibility}`} user={user} onChanged={refresh} />
       {user.role === 'Student' ? (
         <>

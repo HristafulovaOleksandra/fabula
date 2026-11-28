@@ -15,6 +15,17 @@ namespace Fabula.Api.Controllers;
 [Route("api")]
 public class PlayController(FabulaDbContext db, WalletService wallet, EconomySettings economy) : ControllerBase
 {
+    [HttpGet("play/completed")]
+    public async Task<ActionResult<IReadOnlyList<Guid>>> Completed(CancellationToken cancellationToken)
+    {
+        var userId = User.UserId();
+        return await db.Transactions.AsNoTracking()
+            .Where(t => t.UserId == userId && t.Reason == TransactionReason.StoryCompleted && t.StoryId != null)
+            .Select(t => t.StoryId!.Value)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
+
     [HttpGet("play/recent")]
     public async Task<ActionResult<IReadOnlyList<RecentStoryDto>>> Recent(CancellationToken cancellationToken)
     {

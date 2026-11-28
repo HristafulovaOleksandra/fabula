@@ -17,12 +17,14 @@ interface StoryCardProps {
 export function StoryCard({ story, to, badge, footer }: StoryCardProps) {
   return (
     <Link to={to} className={`sticker ${styles.card}`}>
-      <StoryCover story={story} />
+      <div className={styles.coverWrap}>
+        <StoryCover story={story} />
+        {badge && <span className={styles.corner}>{badge}</span>}
+      </div>
       <div className={styles.meta}>
         <span className={styles.badges}>
           <span className="level-badge">{story.level}</span>
           {story.ageRating !== 'All' && <span className="age-badge" title="Вікова позначка">{AGE_LABELS[story.ageRating]}</span>}
-          {badge}
         </span>
         <span className={styles.price}>
           <RatingBadge rating={story.rating} count={story.ratingCount} />
@@ -36,6 +38,10 @@ export function StoryCard({ story, to, badge, footer }: StoryCardProps) {
       <p className={styles.small}>{footer}</p>
     </Link>
   )
+}
+
+export function CompletedBadge() {
+  return <span className={styles.completed}>Пройдено</span>
 }
 
 export function StoryGrid({ children }: { children: ReactNode }) {

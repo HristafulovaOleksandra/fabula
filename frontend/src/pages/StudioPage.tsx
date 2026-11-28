@@ -4,14 +4,8 @@ import { DEFAULT_STORY_TITLE, errorText, studio } from '../api/studio'
 import type { StorySummary } from '../api/types'
 import { Mascot } from '../components/Brand'
 import { StoryCard, StoryGrid } from '../components/StoryCard'
+import { isPrivatePublished, storyStatusLabel } from '../components/storyStatus'
 import styles from './StudioPage.module.css'
-
-const STATUS_LABELS: Record<StorySummary['status'], string> = {
-  Draft: 'Чернетка',
-  PendingModeration: 'На перевірці',
-  Published: 'Опубліковано',
-  Blocked: 'Заблоковано',
-}
 
 export function StudioPage() {
   const navigate = useNavigate()
@@ -55,7 +49,9 @@ export function StudioPage() {
             key={story.id}
             story={story}
             to={`/studio/stories/${story.id}`}
-            badge={<span className={`${styles.status} ${styles[story.status]}`}>{STATUS_LABELS[story.status]}</span>}
+            badge={
+              <span className={`${styles.status} ${isPrivatePublished(story) ? styles.Private : styles[story.status]}`}>{storyStatusLabel(story)}</span>
+            }
             footer={`оновлено ${new Date(story.updatedAt).toLocaleDateString('uk-UA')}`}
           />
         ))}

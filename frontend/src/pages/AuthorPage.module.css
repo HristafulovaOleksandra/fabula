@@ -34,8 +34,9 @@
 }
 
 .teacher {
-  background: var(--color-primary);
-  color: var(--color-paper);
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #fff;
 }
 
 .follow {

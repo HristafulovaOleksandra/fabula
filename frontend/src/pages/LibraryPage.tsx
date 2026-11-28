@@ -5,7 +5,7 @@ import type { CefrLevel, ForYou, PublicUser, StorySummary, Tag } from '../api/ty
 import { useAuth } from '../auth/useAuth'
 import { Avatar } from '../components/Avatar'
 import { Mascot } from '../components/Brand'
-import { StoryCard, StoryGrid } from '../components/StoryCard'
+import { CompletedBadge, StoryCard, StoryGrid } from '../components/StoryCard'
 import styles from './LibraryPage.module.css'
 
 const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C']
@@ -78,6 +78,14 @@ export function LibraryPage() {
   const [filters, setFilters] = useState<Filters>({ level: null, genreId: null, topicId: null, q: '', sort: 'new' })
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim(), 350)
+  const [completed, setCompleted] = useState<Set<string>>(new Set())
+
+  useEffect(() => {
+    if (!user) return
+    api<string[]>('/play/completed')
+      .then((ids) => setCompleted(new Set(ids)))
+      .catch(() => setCompleted(new Set()))
+  }, [user])
   const [tags, setTags] = useState<Tag[]>([])
   const [result, setResult] = useState<{ key: string; stories?: StorySummary[]; error?: string } | null>(null)
   const [authors, setAuthors] = useState<{ q: string; list: PublicUser[] }>({ q: '', list: [] })
@@ -198,7 +206,13 @@ export function LibraryPage() {
 
       <StoryGrid>
         {stories?.map((story) => (
-          <StoryCard key={story.id} story={story} to={`/stories/${story.id}`} footer={story.authorUsername} />
+          <StoryCard
+            key={story.id}
+            story={story}
+            to={`/stories/${story.id}`}
+            badge={completed.has(story.id) ? <CompletedBadge /> : undefined}
+            footer={story.authorUsername}
+          />
         ))}
       </StoryGrid>
     </div>

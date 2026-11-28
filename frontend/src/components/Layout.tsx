@@ -11,7 +11,8 @@ import styles from './Layout.module.css'
 export function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const wallet = useWallet(user !== null)
+  const isAdmin = user?.role === 'Admin'
+  const wallet = useWallet(user !== null && !isAdmin)
   const [rescueError, setRescueError] = useState<string | null>(null)
   const [rescueHidden, setRescueHidden] = useState(false)
 
@@ -37,9 +38,9 @@ export function Layout() {
           <NavLink to="/library">Бібліотека</NavLink>
           {user ? (
             <>
-              <NavLink to="/words">Словник</NavLink>
+              {!isAdmin && <NavLink to="/words">Словник</NavLink>}
               {user.role !== 'Student' && <NavLink to="/studio">Мої історії</NavLink>}
-              {user.role === 'Admin' && <NavLink to="/admin">Адмінка</NavLink>}
+              {isAdmin && <NavLink to="/admin">Адмін панель</NavLink>}
               {wallet && streak && (
                 <Link to="/profile#wallet" className={styles.wallet} title="Кристали і щоденна серія">
                   <Crystals amount={wallet.balance} size={22} />

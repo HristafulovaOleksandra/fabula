@@ -410,7 +410,7 @@ export function PlayerPage() {
             ) : popup.translations.length > 0 ? (
               <span className={styles.translation}>{popup.translations.join(', ')}</span>
             ) : (
-              <span className={styles.translation}>Цього слова немає в офлайн-словнику</span>
+              <span className={styles.translation}>Переклад недоступний</span>
             )}
             {popup.status === 'saved' && <small>Додано у твій словник</small>}
             {popup.status === 'saving' && <small>Зберігаємо…</small>}

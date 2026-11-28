@@ -570,3 +570,59 @@ export interface StoryMlDetail {
   story: StoryMlRow
   lines: LineMl[]
 }
+
+export interface PopularStory {
+  story: StorySummary
+  readers: number
+}
+
+export interface AdminOverview {
+  users: number
+  students: number
+  authors: number
+  admins: number
+  newUsersWeek: number
+  blockedUsers: number
+  publishedStories: number
+  draftStories: number
+  finishedWeek: number
+  finishedTotal: number
+  openQueue: number
+  popular: PopularStory[]
+}
+
+export interface ReportSession {
+  startedAt: string
+  finishedAt: string
+  seconds: number
+  scenes: string[]
+  choices: string[]
+  ending: string | null
+}
+
+export interface ReportWord {
+  word: string
+  translation: string
+  isTarget: boolean
+  timesTapped: number
+  quizSeen: number
+  quizCorrect: number
+  learned: boolean
+  addedAt: string
+}
+
+export interface AssignmentReport {
+  id: string
+  storyId: string
+  storyTitle: string
+  studentUsername: string
+  assignedAt: string
+  dueDate: string | null
+  completedAt: string | null
+  attempts: number
+  finishedAttempts: number
+  session: ReportSession | null
+  targetWordCount: number
+  targetWordsAdded: number
+  words: ReportWord[]
+}

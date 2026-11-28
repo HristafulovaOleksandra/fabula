@@ -243,7 +243,7 @@ export function AdminPage() {
   const [tab, setTab] = useState<Tab>('queue')
   return (
     <div className="page">
-      <h1>Адмінпанель</h1>
+      <h1>Адмін панель</h1>
       <div className={styles.tabs} role="tablist">
         {(
           [

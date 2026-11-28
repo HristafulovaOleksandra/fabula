@@ -288,6 +288,8 @@ today_cell = [d for d in wallet["week"] if d["isToday"]]
 ok(f"тиждень серії: 7 днів, сьогодні виконано ({s})", len(wallet["week"]) == 7 and len(today_cell) == 1 and today_cell[0]["state"] == "Done")
 s, recent = call("GET", "/play/recent", token=st)
 ok(f"нещодавні історії учня ({s})", s == 200 and recent[0]["story"]["id"] == sid and recent[0]["completed"])
+s, completed_ids = call("GET", "/play/completed", token=st)
+ok(f"бібліотека знає пройдені історії учня ({s})", s == 200 and completed_ids == [sid])
 session, choice_result, summary = play(st, paid_choice)
 ok(f"куплений вибір не списується вдруге, повтор історії без нагороди ({choice_result['spent']}, {summary['rewards']})",
    paid_choice in session["purchasedChoiceIds"] and choice_result["spent"] == 0 and summary["rewards"] == [] and summary["balance"] == 57)
@@ -449,6 +451,12 @@ ok(f"учень бачить завдання, платна історія з з
 _, _, summary = play(st, free_choice)
 s, given = call("GET", "/assignments/given", token=tok)
 ok(f"після проходження завдання виконано ({s})", s == 200 and given[0]["state"] == "Done" and given[0]["completedAt"])
+s, report = call("GET", f"/assignments/{given[0]['id']}/report", token=tok)
+s2, _ = call("GET", f"/assignments/{given[0]['id']}/report", token=st)
+ok(f"звіт про завдання бачить лише викладач: проходження, шлях і слова ({s}, {s2})",
+   s == 200 and s2 == 403 and report["finishedAttempts"] >= 1 and report["session"] is not None
+   and len(report["session"]["scenes"]) >= 1 and report["session"]["ending"] == report["session"]["scenes"][-1] and report["session"]["seconds"] >= 0
+   and report["targetWordCount"] == len(story["words"]) and isinstance(report["words"], list))
 s, _ = call("DELETE", f"/assignments/{given[0]['id']}", token=tok)
 s2, mine = call("GET", "/assignments/mine", token=st)
 ok(f"автор прибрав завдання ({s})", s == 204 and mine == [])
@@ -598,6 +606,11 @@ else:
     ok(f"статистика ML лише для адміна, рахує репліки й історії ({s}, {s2})",
        s == 403 and s2 == 200 and ml_stats["modelName"] and ml_stats["totalLines"] >= ml_stats["ratedLines"] + ml_stats["shortLines"]
        and len(ml_stats["checkedPerDay"]) == 14 and ml_row is not None and ml_stats["adminApproved"] >= 1)
+    s, _ = call("GET", "/admin/overview", token=tok)
+    s2, overview = call("GET", "/admin/overview", token=admin_token)
+    ok(f"головна адміна: статистика і популярні історії лише для адміна ({s}, {s2})",
+       s == 403 and s2 == 200 and overview["users"] == overview["students"] + overview["authors"] + overview["admins"]
+       and overview["finishedTotal"] >= overview["finishedWeek"] and all(item["readers"] >= 1 for item in overview["popular"]))
     s, ml_detail = call("GET", f"/admin/ml-stats/stories/{mod_id}", token=admin_token)
     ok(f"оцінки моделі по репліках історії ({s})",
        s == 200 and ml_detail["story"]["id"] == mod_id and len(ml_detail["lines"]) == ml_row["totalLines"]

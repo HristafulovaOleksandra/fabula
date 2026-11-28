@@ -44,11 +44,66 @@ public record UserRoleRequest(UserRole Role);
 
 public record UserBlockRequest(bool Blocked);
 
+public record PopularStoryDto(StorySummaryDto Story, int Readers);
+
+public record AdminOverviewDto(
+    int Users,
+    int Students,
+    int Authors,
+    int Admins,
+    int NewUsersWeek,
+    int BlockedUsers,
+    int PublishedStories,
+    int DraftStories,
+    int FinishedWeek,
+    int FinishedTotal,
+    int OpenQueue,
+    IReadOnlyList<PopularStoryDto> Popular);
+
 [ApiController]
 [Authorize(Policy = Policies.AdminOnly)]
 [Route("api/admin")]
 public class AdminController(FabulaDbContext db, StoryModeration moderation) : ControllerBase
 {
+    [HttpGet("overview")]
+    public async Task<ActionResult<AdminOverviewDto>> Overview(CancellationToken cancellationToken)
+    {
+        var weekAgo = DateTime.UtcNow.AddDays(-7);
+        var roles = await db.Users.GroupBy(u => u.Role).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
+        int CountRole(UserRole role) => roles.FirstOrDefault(r => r.Key == role)?.Count ?? 0;
+        var newUsers = await db.Users.CountAsync(u => u.CreatedAt >= weekAgo, cancellationToken);
+        var blocked = await db.Users.CountAsync(u => u.IsBlocked, cancellationToken);
+        var published = await db.Stories.CountAsync(s => s.Status == StoryStatus.Published, cancellationToken);
+        var drafts = await db.Stories.CountAsync(s => s.Status == StoryStatus.Draft, cancellationToken);
+        var finishedWeek = await db.GameSessions.CountAsync(g => g.FinishedAt != null && g.FinishedAt >= weekAgo, cancellationToken);
+        var finishedTotal = await db.GameSessions.CountAsync(g => g.FinishedAt != null, cancellationToken);
+        var openQueue = await db.ModerationItems.CountAsync(m => m.Status == ModerationStatus.Pending || m.Status == ModerationStatus.Appealed, cancellationToken);
+
+        var readers = await db.GameSessions
+            .Where(g => g.FinishedAt != null)
+            .Join(db.Stories.Where(s => s.Status == StoryStatus.Published && s.Visibility == StoryVisibility.Public),
+                g => g.StoryId, s => s.Id, (g, s) => new { g.StoryId, g.UserId, s.AuthorId })
+            .Where(x => x.UserId != x.AuthorId)
+            .Select(x => new { x.StoryId, x.UserId })
+            .Distinct()
+            .GroupBy(x => x.StoryId)
+            .Select(g => new { StoryId = g.Key, Readers = g.Count() })
+            .OrderByDescending(x => x.Readers)
+            .Take(6)
+            .ToListAsync(cancellationToken);
+        var ids = readers.Select(r => r.StoryId).ToList();
+        var stories = await db.Stories.AsNoTracking().Include(s => s.Author).Include(s => s.Tags).Include(s => s.Scenes)
+            .Where(s => ids.Contains(s.Id)).AsSplitQuery().ToListAsync(cancellationToken);
+        var popular = readers
+            .Select(r => stories.FirstOrDefault(s => s.Id == r.StoryId) is { } story ? new PopularStoryDto(story.ToSummary(), r.Readers) : null)
+            .OfType<PopularStoryDto>()
+            .ToList();
+
+        return new AdminOverviewDto(
+            roles.Sum(r => r.Count), CountRole(UserRole.Student), CountRole(UserRole.Author), CountRole(UserRole.Admin),
+            newUsers, blocked, published, drafts, finishedWeek, finishedTotal, openQueue, popular);
+    }
+
     [HttpGet("queue")]
     public async Task<ActionResult<IReadOnlyList<QueueItemDto>>> Queue([FromQuery] bool history, CancellationToken cancellationToken)
     {

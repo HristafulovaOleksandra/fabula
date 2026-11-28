@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import { profileApi } from '../api/profile'
 import type { Assignment, AssignmentState, PublicUser, StorySummary } from '../api/types'
+import { AssignmentReportDialog } from './AssignmentReport'
 import { formatDue } from './assignmentFormat'
 import styles from './Assignments.module.css'
 
@@ -158,28 +159,41 @@ interface AssignmentListProps {
 }
 
 export function AssignmentList({ assignments, viewer, onRemove }: AssignmentListProps) {
+  const [reportId, setReportId] = useState<string | null>(null)
   return (
-    <ul className={styles.list}>
-      {assignments.map((item) => (
-        <li key={item.id} className={styles.item}>
-          <StateBadge state={item.state} />
-          <div className={styles.body}>
-            <Link to={`/stories/${item.story.id}`} className={styles.title}>
-              {item.story.title}
-            </Link>
-            <span className={styles.meta}>
-              <span className="level-badge">{item.story.level}</span>
-              {viewer === 'teacher' ? `учень ${item.student.username}` : `від ${item.teacher.username}`} · {formatDue(item.dueDate)}
-            </span>
-            {item.note && <span className={styles.note}>«{item.note}»</span>}
-          </div>
-          {viewer === 'teacher' && onRemove && (
-            <button type="button" className={styles.remove} onClick={() => onRemove(item.id)}>
-              {item.state === 'Done' ? 'Прибрати' : 'Скасувати'}
-            </button>
-          )}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={styles.list}>
+        {assignments.map((item) => (
+          <li key={item.id} className={styles.item}>
+            <StateBadge state={item.state} />
+            <div className={styles.body}>
+              <Link to={`/stories/${item.story.id}`} className={styles.title}>
+                {item.story.title}
+              </Link>
+              <span className={styles.meta}>
+                <span className="level-badge">{item.story.level}</span>
+                {viewer === 'teacher' ? `учень ${item.student.username}` : `від ${item.teacher.username}`} · {formatDue(item.dueDate)}
+              </span>
+              {item.note && <span className={styles.note}>«{item.note}»</span>}
+            </div>
+            {viewer === 'teacher' && (
+              <div className={styles.itemActions}>
+                {item.state === 'Done' && (
+                  <button type="button" className={styles.remove} onClick={() => setReportId(item.id)}>
+                    Звіт
+                  </button>
+                )}
+                {onRemove && (
+                  <button type="button" className={styles.remove} onClick={() => onRemove(item.id)}>
+                    {item.state === 'Done' ? 'Прибрати' : 'Скасувати'}
+                  </button>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {reportId && <AssignmentReportDialog assignmentId={reportId} onClose={() => setReportId(null)} />}
+    </>
   )
 }

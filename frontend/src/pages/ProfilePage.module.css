@@ -55,6 +55,7 @@
 
 .teacherBadge {
   background: var(--color-success);
+  border-color: var(--color-success);
   color: #fff;
 }
 

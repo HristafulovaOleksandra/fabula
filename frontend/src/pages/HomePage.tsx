@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Mascot } from '../components/Brand'
-import { AuthorHome, StudentHome } from './HomeDashboards'
+import { AdminHome, AuthorHome, StudentHome } from './HomeDashboards'
 import styles from './HomePage.module.css'
 
 function GuestHome() {
@@ -47,5 +47,6 @@ function GuestHome() {
 export function HomePage() {
   const { user } = useAuth()
   if (!user) return <GuestHome />
+  if (user.role === 'Admin') return <AdminHome user={user} />
   return user.role === 'Student' ? <StudentHome user={user} /> : <AuthorHome user={user} />
 }

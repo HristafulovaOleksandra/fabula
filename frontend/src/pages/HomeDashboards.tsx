@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import { DEFAULT_STORY_TITLE, errorText, studio } from '../api/studio'
-import type { Assignment, RecentStory, StoryStatus, StudioOverview, StudioStory, User } from '../api/types'
+import type { AdminOverview, Assignment, QueueItem, RecentStory, StudioOverview, StudioStory, User } from '../api/types'
 import { profileApi } from '../api/profile'
 import { useWallet } from '../api/wallet'
 import { formatDue } from '../components/assignmentFormat'
 import { StateBadge } from '../components/Assignments'
 import { Mascot } from '../components/Brand'
-import { StoryCard, StoryGrid } from '../components/StoryCard'
+import { CompletedBadge, StoryCard, StoryGrid } from '../components/StoryCard'
 import { StreakWeek } from '../components/StreakWeek'
+import { isPrivatePublished, storyStatusLabel } from '../components/storyStatus'
 import styles from './HomePage.module.css'
 
 function lastPlayed(value: string) {
@@ -50,7 +51,7 @@ function RecentReading({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean }) {
               key={item.story.id}
               story={item.story}
               to={`/stories/${item.story.id}`}
-              badge={item.completed ? <span className={`${styles.status} ${styles.statusDone}`}>Пройдено</span> : undefined}
+              badge={item.completed ? <CompletedBadge /> : undefined}
               footer={`Востаннє ${lastPlayed(item.lastPlayedAt)}`}
             />
           ))}
@@ -140,13 +141,6 @@ export function StudentHome({ user }: { user: User }) {
   )
 }
 
-const STATUS_LABELS: Record<StoryStatus, string> = {
-  Draft: 'Чернетка',
-  PendingModeration: 'На перевірці',
-  Published: 'Опубліковано',
-  Blocked: 'Заблоковано',
-}
-
 function levelSummary(item: StudioStory) {
   if (item.totalLines === 0) return 'Ще немає реплік'
   if (item.uncheckedLines > 0) return `Модель ще оцінює ${item.uncheckedLines} з ${item.totalLines} реплік`
@@ -217,8 +211,8 @@ export function AuthorHome({ user }: { user: User }) {
                     story={item.story}
                     to={`/studio/stories/${item.story.id}`}
                     badge={
-                      <span className={`${styles.status} ${item.story.status === 'Published' ? styles.statusDone : ''}`}>
-                        {STATUS_LABELS[item.story.status]}
+                      <span className={`${styles.status} ${item.story.status === 'Published' && !isPrivatePublished(item.story) ? styles.statusDone : ''}`}>
+                        {storyStatusLabel(item.story)}
                       </span>
                     }
                     footer={
@@ -260,6 +254,122 @@ export function AuthorHome({ user }: { user: User }) {
       )}
 
       <RecentReading hideWhenEmpty />
+    </div>
+  )
+}
+
+function queueKind(item: QueueItem) {
+  if (item.tag) return 'Новий тег'
+  return item.status === 'Appealed' ? 'Оскарження' : 'Історія на перевірці'
+}
+
+export function AdminHome({ user }: { user: User }) {
+  const [overview, setOverview] = useState<AdminOverview | null>(null)
+  const [queue, setQueue] = useState<QueueItem[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    api<AdminOverview>('/admin/overview')
+      .then(setOverview)
+      .catch(() => setError('Не вдалося завантажити статистику.'))
+    api<QueueItem[]>('/admin/queue')
+      .then(setQueue)
+      .catch(() => setQueue([]))
+  }, [])
+
+  return (
+    <div className="page">
+      <section className={`sticker ${styles.greeting} ${styles.adminGreeting}`}>
+        <Mascot mood="happy" size={130} className={styles.greetingCat} />
+        <div>
+          <h1>Привіт, {user.username}!</h1>
+          <p className={styles.lead}>Що відбувається на платформі і що чекає на твоє рішення.</p>
+          <div className={styles.actions}>
+            <Link to="/admin" className="btn">
+              Адмін панель
+            </Link>
+            <Link to="/studio" className="btn btn-ghost">
+              Мої історії
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {error && <p className="error-text">{error}</p>}
+
+      {overview && (
+        <section className={styles.section}>
+          <h2>Статистика</h2>
+          <div className={styles.counters}>
+            <div className="sticker">
+              <b>{overview.users}</b>
+              <span>
+                користувачі · учні: {overview.students}, автори: {overview.authors}, адміни: {overview.admins}
+              </span>
+            </div>
+            <div className="sticker">
+              <b>+{overview.newUsersWeek}</b>
+              <span>нові користувачі за 7 днів{overview.blockedUsers > 0 && ` · заблоковані: ${overview.blockedUsers}`}</span>
+            </div>
+            <div className="sticker">
+              <b>{overview.publishedStories}</b>
+              <span>опубліковані історії · чернетки: {overview.draftStories}</span>
+            </div>
+            <div className="sticker">
+              <b>{overview.finishedWeek}</b>
+              <span>проходження за 7 днів · усього: {overview.finishedTotal}</span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {queue && (
+        <section className={styles.section}>
+          <h2>Запити на розгляд{queue.length > 0 && ` · ${queue.length}`}</h2>
+          {queue.length === 0 ? (
+            <div className={`sticker ${styles.empty}`}>
+              <Mascot mood="detective" size={90} />
+              <p>Черга порожня — усе розглянуто.</p>
+            </div>
+          ) : (
+            <div className={`sticker ${styles.withCat}`}>
+              <Mascot mood="detective" size={90} className={styles.sideCat} />
+              <div>
+                <ul className={styles.requests}>
+                  {queue.slice(0, 5).map((item) => (
+                    <li key={item.id} className="sticker">
+                      <span className={`${styles.requestKind} ${item.status === 'Appealed' ? styles.requestAppeal : ''}`}>{queueKind(item)}</span>
+                      <b>{item.story?.title ?? item.tag?.name}</b>
+                      <span className={styles.requestReason}>{item.reason}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/admin" className={styles.more}>
+                  {queue.length > 5 ? `Усі ${queue.length} запитів — в Адмін панелі` : 'Розглянути в Адмін панелі'}
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {overview && (
+        <section className={styles.section}>
+          <h2>Популярні історії</h2>
+          {overview.popular.length === 0 ? (
+            <div className={`sticker ${styles.empty}`}>
+              <Mascot mood="thinking" size={90} />
+              <p>Історії ще ніхто не пройшов до кінця.</p>
+            </div>
+          ) : (
+            <StoryGrid>
+              {overview.popular.map((item) => (
+                <StoryCard key={item.story.id} story={item.story} to={`/stories/${item.story.id}`} footer={`Пройшли до кінця: ${item.readers}`} />
+              ))}
+            </StoryGrid>
+          )}
+        </section>
+      )}
     </div>
   )
 }

@@ -1,4 +1,6 @@
+import arrowRight from '../assets/brand/arrow-right.webp'
 import catCelebrate from '../assets/brand/cat-celebrate.webp'
+import catDetective from '../assets/brand/cat-detective.webp'
 import catHappy from '../assets/brand/cat-happy.webp'
 import catSad from '../assets/brand/cat-sad.webp'
 import catThinking from '../assets/brand/cat-thinking.webp'
@@ -8,13 +10,18 @@ import streakOff from '../assets/brand/streak-off.webp'
 import streakOn from '../assets/brand/streak-on.webp'
 import styles from './Brand.module.css'
 
-export type MascotMood = 'happy' | 'thinking' | 'sad' | 'celebrate'
+export type MascotMood = 'happy' | 'thinking' | 'sad' | 'celebrate' | 'detective'
 
 const mascots: Record<MascotMood, { src: string; alt: string }> = {
   happy: { src: catHappy, alt: 'Кіт Fabula вітається' },
   thinking: { src: catThinking, alt: 'Кіт Fabula задумався' },
   sad: { src: catSad, alt: 'Кіт Fabula засмутився' },
   celebrate: { src: catCelebrate, alt: 'Кіт Fabula святкує' },
+  detective: { src: catDetective, alt: 'Кіт Fabula з лупою' },
+}
+
+export function ArrowRight({ size = 12 }: { size?: number }) {
+  return <img src={arrowRight} alt="" aria-hidden="true" height={size} className={styles.arrow} />
 }
 
 export function Mascot({ mood = 'happy', size = 180, className }: { mood?: MascotMood; size?: number; className?: string }) {

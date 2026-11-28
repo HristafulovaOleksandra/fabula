@@ -31,6 +31,39 @@ public record AssignmentDto(
     DateTime? CompletedAt,
     AssignmentState State);
 
+public record ReportSessionDto(
+    DateTime StartedAt,
+    DateTime FinishedAt,
+    int Seconds,
+    IReadOnlyList<string> Scenes,
+    IReadOnlyList<string> Choices,
+    string? Ending);
+
+public record ReportWordDto(
+    string Word,
+    string Translation,
+    bool IsTarget,
+    int TimesTapped,
+    int QuizSeen,
+    int QuizCorrect,
+    bool Learned,
+    DateTime AddedAt);
+
+public record AssignmentReportDto(
+    Guid Id,
+    Guid StoryId,
+    string StoryTitle,
+    string StudentUsername,
+    DateTime AssignedAt,
+    DateOnly? DueDate,
+    DateTime? CompletedAt,
+    int Attempts,
+    int FinishedAttempts,
+    ReportSessionDto? Session,
+    int TargetWordCount,
+    int TargetWordsAdded,
+    IReadOnlyList<ReportWordDto> Words);
+
 [ApiController]
 [Authorize]
 [Route("api/assignments")]
@@ -103,6 +136,83 @@ public class AssignmentsController(FabulaDbContext db, WalletService wallet) : C
             .Where(l => l.StudentId == studentId && l.Status == TeachingStatus.Accepted)
             .Select(l => l.TeacherId);
         return Ok(await LoadAsync(a => a.StudentId == studentId && linkedTeachers.Contains(a.TeacherId), cancellationToken));
+    }
+
+    [Authorize(Policy = Policies.CanAuthor)]
+    [HttpGet("{id:guid}/report")]
+    public async Task<ActionResult<AssignmentReportDto>> Report(Guid id, CancellationToken cancellationToken)
+    {
+        var teacherId = User.UserId();
+        var assignment = await db.Assignments.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id && a.TeacherId == teacherId, cancellationToken);
+        if (assignment is null)
+        {
+            return NotFound();
+        }
+
+        var story = await db.Stories.AsNoTracking().FirstAsync(s => s.Id == assignment.StoryId, cancellationToken);
+        var student = await db.Users.AsNoTracking().FirstAsync(u => u.Id == assignment.StudentId, cancellationToken);
+        var sessions = await db.GameSessions.AsNoTracking()
+            .Where(g => g.UserId == assignment.StudentId && g.StoryId == assignment.StoryId && g.StartedAt >= assignment.CreatedAt)
+            .OrderBy(g => g.StartedAt)
+            .ToListAsync(cancellationToken);
+        var finished = sessions.Where(g => g.FinishedAt != null).OrderBy(g => g.FinishedAt).ToList();
+        var completing = finished.FirstOrDefault();
+
+        ReportSessionDto? sessionDto = null;
+        if (completing is not null)
+        {
+            var sceneTitles = await db.Scenes.AsNoTracking()
+                .Where(s => completing.ScenePath.Contains(s.Id))
+                .ToDictionaryAsync(s => s.Id, s => s.Title, cancellationToken);
+            var choiceTexts = await db.Choices.AsNoTracking()
+                .Where(c => completing.ChoiceIds.Contains(c.Id))
+                .ToDictionaryAsync(c => c.Id, c => c.Text, cancellationToken);
+            var scenes = completing.ScenePath.Select(sceneId => sceneTitles.GetValueOrDefault(sceneId, "сцену видалено")).ToList();
+            var choices = completing.ChoiceIds.Select(choiceId => choiceTexts.GetValueOrDefault(choiceId, "вибір видалено")).ToList();
+            sessionDto = new ReportSessionDto(
+                completing.StartedAt,
+                completing.FinishedAt!.Value,
+                (int)Math.Round((completing.FinishedAt.Value - completing.StartedAt).TotalSeconds),
+                scenes,
+                choices,
+                scenes.LastOrDefault());
+        }
+
+        var targetWords = await db.StoryWords.AsNoTracking()
+            .Where(w => w.StoryId == assignment.StoryId)
+            .Select(w => w.Word.ToLower())
+            .ToListAsync(cancellationToken);
+        var targetSet = targetWords.ToHashSet();
+        var userWords = await db.UserWords.AsNoTracking()
+            .Where(w => w.UserId == assignment.StudentId && w.SourceStoryId == assignment.StoryId)
+            .OrderBy(w => w.FirstSeenAt)
+            .ToListAsync(cancellationToken);
+        var words = userWords
+            .Select(w => new ReportWordDto(
+                w.Lemma,
+                w.Translation,
+                targetSet.Contains(w.Lemma.ToLowerInvariant()) || targetSet.Contains(w.SurfaceForm.ToLowerInvariant()),
+                w.TimesTapped,
+                w.HistorySeen,
+                w.HistoryCorrect,
+                w.LearnedAt != null || w.MarkedKnown,
+                w.FirstSeenAt))
+            .ToList();
+
+        return new AssignmentReportDto(
+            assignment.Id,
+            story.Id,
+            story.Title,
+            student.Username,
+            assignment.CreatedAt,
+            assignment.DueDate,
+            assignment.CompletedAt,
+            sessions.Count,
+            finished.Count,
+            sessionDto,
+            targetSet.Count,
+            words.Count(w => w.IsTarget),
+            words);
     }
 
     [Authorize(Policy = Policies.CanAuthor)]

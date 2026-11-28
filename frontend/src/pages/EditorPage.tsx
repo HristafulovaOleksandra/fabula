@@ -3,22 +3,16 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { errorText, studio } from '../api/studio'
 import { AGE_LABELS } from '../components/ageRating'
-import type { Economy, StoryDetail, StoryStatus, Tag } from '../api/types'
+import type { Economy, StoryDetail, Tag } from '../api/types'
 import { CastPanel } from './editor/CastPanel'
 import { CheckPanel } from './editor/CheckPanel'
 import { ScenePanel } from './editor/ScenePanel'
 import { StoryPanel } from './editor/StoryPanel'
 import { storyIssues } from './editor/storyIssues'
 import styles from './editor/Editor.module.css'
+import { storyStatusLabel } from '../components/storyStatus'
 
 type View = { kind: 'story' } | { kind: 'cast' } | { kind: 'check' } | { kind: 'scene'; id: string }
-
-const STATUS_LABELS: Record<StoryStatus, string> = {
-  Draft: 'Чернетка',
-  PendingModeration: 'На перевірці',
-  Published: 'Опубліковано',
-  Blocked: 'Заблоковано',
-}
 
 const LEAVE_WARNING = 'Є незбережені зміни. Перейти без збереження?'
 
@@ -197,7 +191,7 @@ export function EditorPage() {
           <h1>{story.title}</h1>
           <div className={styles.headMeta}>
             <span className="level-badge">{story.level}</span>
-            <span className={styles.status}>{STATUS_LABELS[story.status]}</span>
+            <span className={styles.status}>{storyStatusLabel(story)}</span>
           </div>
         </div>
         <div className={styles.actions}>
