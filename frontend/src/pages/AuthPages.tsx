@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client'
 import type { UserRole } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { Mascot, type MascotMood } from '../components/Brand'
+import { PasswordInput } from '../components/PasswordInput'
 import styles from './AuthPages.module.css'
 
 function AuthCard({ title, mood, children }: { title: string; mood: MascotMood; children: ReactNode }) {
@@ -59,7 +60,7 @@ export function LoginPage() {
         </label>
         <label className="field">
           Пароль
-          <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         {error && <p className="error-text" role="alert">{error}</p>}
         <button className="btn" disabled={busy}>
@@ -132,7 +133,7 @@ export function RegisterPage() {
         </label>
         <label className="field">
           Пароль
-          <input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={update('password')} />
+          <PasswordInput required minLength={8} autoComplete="new-password" value={form.password} onChange={update('password')} />
           <small>Щонайменше 8 символів.</small>
         </label>
         {error && <p className="error-text" role="alert">{error}</p>}
@@ -229,7 +230,7 @@ export function ForgotPasswordPage() {
           </label>
           <label className="field">
             Новий пароль
-            <input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
           {error && <p className="error-text" role="alert">{error}</p>}
           <button className="btn" disabled={busy}>

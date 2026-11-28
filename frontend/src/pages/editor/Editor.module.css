@@ -369,7 +369,8 @@
   align-items: start;
 }
 
-.lineRow textarea {
+.lineRow textarea,
+.lineDialog textarea {
   resize: none;
   font: inherit;
 }
@@ -790,7 +791,7 @@
   background: var(--color-paper);
 }
 
-.lineRow .highlightBox textarea {
+.highlightBox textarea {
   position: relative;
   z-index: 1;
   display: block;
@@ -827,13 +828,6 @@
   gap: 6px;
 }
 
-.hardWord {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(229, 72, 59, 0.12);
-  font-size: 0.82rem;
-  cursor: default;
-}
 
 @media (max-width: 860px) {
   .lineSide {
@@ -983,7 +977,7 @@
 }
 
 .keepWord {
-  margin-left: 8px;
+  margin-left: auto;
   padding: 0 8px;
   border: 1.5px solid var(--color-accent);
   border-radius: 999px;
@@ -1013,14 +1007,6 @@
   cursor: pointer;
 }
 
-.sentenceLevels {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  color: var(--color-text-soft);
-}
 
 .sentenceLevel {
   padding: 1px 8px;
@@ -1245,4 +1231,190 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 0.85rem;
+}
+
+.lineSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.summaryHard {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgba(229, 72, 59, 0.12);
+}
+
+.summaryFlag {
+  padding: 1px 10px;
+  border-radius: 999px;
+}
+
+.summaryOpen {
+  color: var(--color-primary);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.dialogBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: start center;
+  padding: 8vh 16px 16px;
+  background: rgba(30, 39, 102, 0.45);
+}
+
+.lineDialog {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  width: min(720px, 100%);
+  max-height: calc(92vh - 16px);
+  overflow-y: auto;
+  padding: 22px 24px;
+  background: var(--color-paper);
+}
+
+.lineDialogHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lineDialogHead h3 {
+  margin: 0 auto 0 0;
+}
+
+.lineDialogHead select {
+  width: auto;
+  min-width: 160px;
+}
+
+.lineDialogActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lineSection {
+  display: grid;
+  gap: 8px;
+}
+
+.lineSection h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.lineSection .hint {
+  margin: 0;
+}
+
+.sentenceList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sentenceList li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.wordCards {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wordCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(229, 72, 59, 0.08);
+}
+
+.wordCardExcused {
+  background: rgba(32, 52, 140, 0.07);
+}
+
+.wordCardExcused .wordLevel {
+  color: var(--color-primary);
+}
+
+.wordCardHead {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.wordLevel {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+.simplerList {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.simplerButton {
+  padding: 1px 10px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.simplerButton:hover {
+  background: var(--color-primary);
+  color: var(--color-paper);
+}
+
+@media (max-width: 600px) {
+  .dialogBackdrop {
+    padding: 0;
+  }
+
+  .lineDialog {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+}
+
+.levelReason {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: rgba(242, 163, 58, 0.12);
+  font-size: 0.9rem;
 }

@@ -11,6 +11,7 @@ import { useAuth } from '../auth/useAuth'
 import { Avatar } from '../components/Avatar'
 import type { Framing } from '../components/coverFraming'
 import { FrameDialog } from '../components/FrameDialog'
+import { PasswordInput } from '../components/PasswordInput'
 import styles from './ProfilePage.module.css'
 
 const ROLE_LABELS: Record<User['role'], string> = { Student: 'Учень', Author: 'Автор', Admin: 'Адміністратор' }
@@ -225,7 +226,7 @@ function EmailSection({ user, onChanged }: { user: User; onChanged: () => Promis
             </label>
             <label className="field">
               Поточний пароль
-              <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </label>
           </div>
           <div className={styles.inlineActions}>
@@ -284,16 +285,16 @@ function PasswordSection() {
       <div className={styles.row}>
         <label className="field">
           Поточний пароль
-          <input type="password" required autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+          <PasswordInput required autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
         </label>
         <label className="field">
           Новий пароль
-          <input type="password" required minLength={8} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+          <PasswordInput required minLength={8} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
           <small>Щонайменше 8 символів</small>
         </label>
         <label className="field">
           Повтори новий
-          <input type="password" required minLength={8} autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} />
+          <PasswordInput required minLength={8} autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} />
         </label>
       </div>
       <div className={styles.inlineActions}>
@@ -576,7 +577,7 @@ function DeleteSection() {
         </div>
       ) : (
         <form className={styles.inviteRow} onSubmit={remove}>
-          <input type="password" placeholder="Пароль для підтвердження" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput placeholder="Пароль для підтвердження" required value={password} onChange={(e) => setPassword(e.target.value)} />
           <button className={`btn ${styles.deleteButton}`}>Видалити назавжди</button>
         </form>
       )}

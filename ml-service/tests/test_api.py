@@ -85,7 +85,21 @@ def test_simpler_words_are_not_harder_than_the_story(client):
     [result] = analyze(client, ["Afterwards, the committee deliberated on the proposal."])
 
     assert "later" in above(result)["Afterwards"]["simpler"]
-    assert "debate" in above(result)["deliberated"]["simpler"]
+    assert "debated" in above(result)["deliberated"]["simpler"]
+
+
+def test_simpler_words_fit_the_sentence(client):
+    [train, bag] = analyze(client, ["Your train leaves from platform two.", "My phone is not in my backpack."])
+
+    assert above(train)["platform"]["simpler"] == []
+    assert above(bag)["backpack"]["simpler"] == ["bag"]
+
+
+def test_simpler_words_keep_the_form_of_the_word(client):
+    [shakes, speeds] = analyze(client, ["The train shakes gently.", "The train doors close, and it speeds away into the night."])
+
+    assert "moves" in above(shakes)["shakes"]["simpler"]
+    assert above(speeds)["speeds"]["simpler"] and all(word.endswith("s") for word in above(speeds)["speeds"]["simpler"])
 
 
 def test_narration_is_rated_by_sentences(client):

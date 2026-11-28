@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { errorText, studio, type SceneForm } from '../../api/studio'
 import type { Background, Economy, Scene, StoryDetail } from '../../api/types'
 import { AnalyzedLine, LevelBadge } from './AnalyzedLine'
+import { LineDialog } from './LineDialog'
 import { prefetchAnalyses } from './lineAnalysis'
 import { PriceInput } from './PriceInput'
 import { SaveStatusLine } from './SaveStatusLine'
@@ -72,6 +73,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
   const [backgrounds, setBackgrounds] = useState<Background[]>([])
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [framingBackground, setFramingBackground] = useState(false)
+  const [openLine, setOpenLine] = useState<number | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const autosave = useAutosave({
@@ -118,6 +120,12 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
 
   const castName = (id: string) => story.characters.find((c) => c.id === id)?.name ?? ''
 
+  const allowWord = (lemma: string) => {
+    studio
+      .allowWord(story.id, lemma)
+      .then(onSaved)
+      .catch(() => undefined)
+  }
   const speakers = form.characters.map((c) => castName(c.storyCharacterId)).filter(Boolean)
 
   const uploadBackground = async (file: File | undefined) => {
@@ -237,14 +245,13 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
               targetWords={story.words.map((w) => w.word)}
               allowedWords={story.allowedWords}
               onChange={(text) => update({ ...form, lines: form.lines.map((l, i) => (i === index ? { ...l, text } : l)) })}
-              onAllow={(lemma) => {
-                studio
-                  .allowWord(story.id, lemma)
-                  .then(onSaved)
-                  .catch(() => undefined)
-              }}
+              onAllow={allowWord}
+              onOpen={() => setOpenLine(index)}
             />
             <div className={styles.rowButtons}>
+              <button type="button" className={styles.iconButton} aria-label="Відкрити репліку" title="Відкрити репліку" onClick={() => setOpenLine(index)}>
+                ⤢
+              </button>
               <button type="button" className={styles.iconButton} aria-label="Вище" onClick={() => update({ ...form, lines: move(form.lines, index, -1) })}>
                 ↑
               </button>
@@ -262,6 +269,19 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
             </div>
           </div>
         ))}
+        {openLine !== null && form.lines[openLine] && (
+          <LineDialog
+            line={form.lines[openLine]}
+            number={openLine + 1}
+            speakers={speakers}
+            target={story.level}
+            targetWords={story.words.map((w) => w.word)}
+            allowedWords={story.allowedWords}
+            onChange={(line) => update({ ...form, lines: form.lines.map((l, i) => (i === openLine ? line : l)) })}
+            onAllow={allowWord}
+            onClose={() => setOpenLine(null)}
+          />
+        )}
         <div className={styles.actions}>
           <button
             type="button"
