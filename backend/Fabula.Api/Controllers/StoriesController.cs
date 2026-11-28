@@ -337,6 +337,7 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
             story.AllowedWords = [.. story.AllowedWords, word];
             story.UpdatedAt = DateTime.UtcNow;
             await db.SaveChangesAsync(cancellationToken);
+            await StoryRepository.ResetLineLevelsAsync(db, story.Id, cancellationToken);
         }
 
         return Ok(story.AllowedWords.Order().ToList());
@@ -352,9 +353,15 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
             return NotFound();
         }
 
-        story.AllowedWords = story.AllowedWords.Where(w => w != word.Trim().ToLowerInvariant()).ToList();
-        story.UpdatedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
+        var remaining = story.AllowedWords.Where(w => w != word.Trim().ToLowerInvariant()).ToList();
+        if (remaining.Count != story.AllowedWords.Count)
+        {
+            story.AllowedWords = remaining;
+            story.UpdatedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            await StoryRepository.ResetLineLevelsAsync(db, story.Id, cancellationToken);
+        }
+
         return Ok(story.AllowedWords.Order().ToList());
     }
 
@@ -401,11 +408,20 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
         story.StartSceneId = request.StartSceneId ?? story.StartSceneId;
         story.Tags.Clear();
         story.Tags.AddRange(tags);
+        var knownBefore = story.KnownWords().Select(w => w.ToLowerInvariant()).ToHashSet();
         db.StoryWords.RemoveRange(story.Words);
         story.Words.Clear();
         story.Words.AddRange((request.Words ?? [])
             .DistinctBy(w => w.Word.Trim().ToLowerInvariant())
             .Select(w => new StoryWord { Word = w.Word.Trim(), Translation = w.Translation.Trim() }));
+        if (!knownBefore.SetEquals(story.KnownWords().Select(w => w.ToLowerInvariant())))
+        {
+            foreach (var line in story.Scenes.SelectMany(s => s.Lines).Where(l => l.Kind == LineKind.Speech))
+            {
+                line.LevelCheckedAt = null;
+            }
+        }
+
         return null;
     }
 }

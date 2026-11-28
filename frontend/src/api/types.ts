@@ -302,6 +302,7 @@ export interface LineAnalysis {
   sentences: AnalyzedSentence[]
   words: AnalyzedWord[]
   grammar?: GrammarHit[]
+  ignoredWords?: string[]
 }
 
 export interface GrammarHit {

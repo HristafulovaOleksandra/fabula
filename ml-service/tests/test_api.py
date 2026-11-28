@@ -3,10 +3,12 @@ from conftest import solid_png
 LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C"]
 
 
-def analyze(client, texts, target="A2", narration=None):
+def analyze(client, texts, target="A2", narration=None, known=None):
     body = {"texts": texts, "targetLevel": target}
     if narration is not None:
         body["narration"] = narration
+    if known is not None:
+        body["knownWords"] = known
     response = client.post("/analyze", json=body)
     assert response.status_code == 200
     return response.json()["results"]
@@ -224,3 +226,50 @@ def test_grammar_spans_match_the_stripped_text(client):
     spans = grammar_of(result)["past_continuous"]["spans"]
 
     assert ["She was reading a book."[s["start"]:s["end"]] for s in spans] == ["was", "reading"]
+
+
+def test_kept_words_do_not_raise_the_level(client):
+    text = "I don't like minimalism, it feels empty and cold."
+    [plain] = analyze(client, [text])
+    [kept] = analyze(client, [text], known=["Minimalism"])
+
+    assert plain["ignoredWords"] == []
+    assert kept["ignoredWords"] == ["minimalism"]
+    assert kept["score"] < plain["score"]
+    assert kept["words"] == plain["words"]
+
+
+def test_target_phrases_with_to_and_word_forms_are_ignored(client):
+    text = "They hired me because I improvised a whole speech."
+    [plain] = analyze(client, [text])
+    [kept] = analyze(client, [text], known=["To hire", "to improvise"])
+
+    assert kept["ignoredWords"] == ["hired", "improvised"]
+    assert kept["score"] < plain["score"]
+
+
+def test_unused_known_words_change_nothing(client):
+    text = "Could you tell me where the station is?"
+    [plain] = analyze(client, [text])
+    [other] = analyze(client, [text], known=["masterpiece", "security guard"])
+
+    assert other == plain
+
+
+def test_known_words_within_the_story_level_are_not_replaced(client):
+    text = "It's half past nine now, so don't be late!"
+    [plain] = analyze(client, [text])
+    [kept] = analyze(client, [text], known=["late", "nine"])
+
+    assert kept["ignoredWords"] == []
+    assert kept == plain
+
+
+def test_kept_words_are_ignored_in_each_sentence_of_narration(client):
+    text = "The old man was eccentric. He walked to the station slowly."
+    [plain] = analyze(client, [text], narration=[True])
+    [kept] = analyze(client, [text], narration=[True], known=["eccentric"])
+
+    assert [s["start"] for s in kept["sentences"]] == [s["start"] for s in plain["sentences"]]
+    assert kept["sentences"][0]["score"] < plain["sentences"][0]["score"]
+    assert kept["sentences"][1] == plain["sentences"][1]

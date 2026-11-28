@@ -25,7 +25,7 @@ public class FakeMlHandler : HttpMessageHandler
             "/analyze" => new JsonObject
             {
                 ["model"] = "fake-model",
-                ["results"] = new JsonArray(Texts(body).Select(text => (JsonNode)Analyze(text)).ToArray())
+                ["results"] = new JsonArray(Texts(body).Select(text => (JsonNode)Analyze(text, KnownWords(body))).ToArray())
             },
             _ => throw new InvalidOperationException($"Невідомий запит до ML-сервісу: {path}")
         };
@@ -38,6 +38,9 @@ public class FakeMlHandler : HttpMessageHandler
 
     private static IEnumerable<string> Texts(string? body) =>
         JsonNode.Parse(body ?? "{}")?["texts"]?.AsArray().Select(node => node!.GetValue<string>()) ?? [];
+
+    private static HashSet<string> KnownWords(string? body) =>
+        (JsonNode.Parse(body ?? "{}")?["knownWords"]?.AsArray().Select(node => node!.GetValue<string>().ToLowerInvariant()) ?? []).ToHashSet();
 
     private static JsonObject Moderation(string age, string verdict) => new()
     {
@@ -81,11 +84,11 @@ public class FakeMlHandler : HttpMessageHandler
         }
     }
 
-        private static JsonObject Analyze(string text)
+    private static JsonObject Analyze(string text, HashSet<string> known)
     {
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
         var tooShort = words < 3;
-        var hard = text.Contains(HardWord, StringComparison.OrdinalIgnoreCase);
+        var hard = text.Contains(HardWord, StringComparison.OrdinalIgnoreCase) && !known.Contains(HardWord);
         return new JsonObject
         {
             ["moderation"] = ModerateText(text),

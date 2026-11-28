@@ -7,6 +7,7 @@ import type { Economy, StoryDetail, Tag } from '../api/types'
 import { CastPanel } from './editor/CastPanel'
 import { CheckPanel } from './editor/CheckPanel'
 import { ScenePanel } from './editor/ScenePanel'
+import { setKnownWords } from './editor/lineAnalysis'
 import { StoryPanel, toStoryForm } from './editor/StoryPanel'
 import { storyIssues } from './editor/storyIssues'
 import styles from './editor/Editor.module.css'
@@ -84,7 +85,13 @@ export function EditorPage() {
 
   const reload = useCallback(async () => {
     try {
-      setStory(await studio.story(storyId))
+      const fresh = await studio.story(storyId)
+      setStory(fresh)
+      const unrated = fresh.scenes.some((s) => s.lines.some((l) => l.kind !== 'Rule' && !l.levelChecked))
+      if (unrated) {
+        const { rated } = await studio.rateLines(storyId)
+        if (rated > 0) setStory(await studio.story(storyId))
+      }
     } catch (caught) {
       setError(errorText(caught))
     }
@@ -119,6 +126,7 @@ export function EditorPage() {
   if (error) return <div className="page"><p className="error-text">{error}</p></div>
   if (!story || !economy) return <div className="page">Завантаження…</div>
 
+  setKnownWords([...story.words.map((w) => w.word), ...story.allowedWords])
   const issues = storyIssues(story)
   const scene = view.kind === 'scene' ? story.scenes.find((s) => s.id === view.id) : undefined
 

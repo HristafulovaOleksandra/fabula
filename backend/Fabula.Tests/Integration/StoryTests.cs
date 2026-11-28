@@ -26,6 +26,54 @@ public class StoryTests(FabulaFactory factory)
     }
 
     [Fact]
+    public async Task KeptAndTargetWords_DoNotRaiseTheLevel_AndChangesRerateLines()
+    {
+        var author = await api.Register("Author");
+        var story = await api.CreateStory(author, secondLine: "This is a complicated situation for everybody.");
+        string HardLineLevel(JsonNode full) =>
+            Lines(full).Single(l => l["text"]!.GetValue<string>().Contains("complicated"))["level"]!.GetValue<string>();
+        async Task<JsonNode> Rerated()
+        {
+            var full = await api.Get($"/stories/{story.Id}", author.Token);
+            Assert.Contains(Lines(full.Json), l => l["kind"]!.GetValue<string>() == "Speech" && !l["levelChecked"]!.GetValue<bool>());
+            var rated = await api.Post($"/stories/{story.Id}/rate-lines", null, author.Token);
+            Assert.Equal(0, rated.Json["pending"]!.GetValue<int>());
+            return (await api.Get($"/stories/{story.Id}", author.Token)).Json;
+        }
+
+        Assert.Equal("B2", HardLineLevel((await api.Get($"/stories/{story.Id}", author.Token)).Json));
+
+        await api.Post($"/stories/{story.Id}/allowed-words", new { word = "Complicated" }, author.Token);
+        Assert.Equal("A2", HardLineLevel(await Rerated()));
+
+        await api.Delete($"/stories/{story.Id}/allowed-words/complicated", token: author.Token);
+        Assert.Equal("B2", HardLineLevel(await Rerated()));
+
+        var update = await api.Put($"/stories/{story.Id}", new
+        {
+            title = "Test story",
+            description = "Integration test",
+            level = "A2",
+            priceCrystals = 0,
+            tagIds = new[] { 1 },
+            words = new[] { new { word = "ticket", translation = "квиток" }, new { word = "complicated", translation = "складний" } }
+        }, author.Token);
+        Assert.Equal(HttpStatusCode.OK, update.Status);
+        Assert.Equal("A2", HardLineLevel(await Rerated()));
+
+        var sameWords = await api.Put($"/stories/{story.Id}", new
+        {
+            title = "Renamed story",
+            description = "Integration test",
+            level = "A2",
+            priceCrystals = 0,
+            tagIds = new[] { 1 },
+            words = new[] { new { word = "Ticket", translation = "квиток" }, new { word = "complicated", translation = "складний" } }
+        }, author.Token);
+        Assert.All(Lines(sameWords.Json).Where(l => l["kind"]!.GetValue<string>() == "Speech"), l => Assert.True(l["levelChecked"]!.GetValue<bool>()));
+    }
+
+    [Fact]
     public async Task SavingScene_StoresGrammarTags_AndKeepsThemForUnchangedText()
     {
         var author = await api.Register("Author");

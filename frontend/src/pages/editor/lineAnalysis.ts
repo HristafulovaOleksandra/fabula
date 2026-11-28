@@ -6,7 +6,16 @@ const DEBOUNCE_MS = 600
 const cache = new Map<string, LineAnalysis>()
 const inflight = new Map<string, Promise<LineAnalysis>>()
 
-const keyOf = (text: string, level: CefrLevel, narration: boolean) => `${level}|${narration ? 'n' : 'd'}|${text.trim()}`
+let knownWords: string[] = []
+let knownKey = ''
+
+export function setKnownWords(words: string[]) {
+  const normalized = [...new Set(words.map((w) => w.trim().toLowerCase()).filter(Boolean))].sort()
+  knownWords = normalized
+  knownKey = normalized.join(',')
+}
+
+const keyOf = (text: string, level: CefrLevel, narration: boolean) => `${level}|${narration ? 'n' : 'd'}|${knownKey}|${text.trim()}`
 
 export const LEVEL_ORDER: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C']
 
@@ -27,6 +36,7 @@ export async function prefetchAnalyses(items: AnalysisRequest[], level: CefrLeve
     missing.map((m) => m.text),
     level,
     missing.map((m) => m.narration),
+    knownWords,
   )
   missing.forEach((item, index) =>
     inflight.set(
@@ -47,7 +57,7 @@ function analyzeOne(text: string, level: CefrLevel, narration: boolean) {
   const running = inflight.get(key)
   if (running) return running
   const request = studio
-    .analyze([text.trim()], level, [narration])
+    .analyze([text.trim()], level, [narration], knownWords)
     .then(([analysis]) => {
       cache.set(key, analysis)
       return analysis

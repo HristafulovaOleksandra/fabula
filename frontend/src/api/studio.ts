@@ -79,8 +79,10 @@ export const studio = {
   tags: () => api<Tag[]>('/tags/available'),
   grammarInfo: () => api<GrammarInfo>('/ml/grammar'),
   economy: () => api<Economy>('/economy'),
-  analyze: (texts: string[], level: CefrLevel, narration: boolean[]) =>
-    api<{ model: string; results: LineAnalysis[] }>('/ml/analyze', { method: 'POST', body: { texts, level, narration } }).then((r) => r.results),
+  analyze: (texts: string[], level: CefrLevel, narration: boolean[], knownWords: string[] = []) =>
+    api<{ model: string; results: LineAnalysis[] }>('/ml/analyze', { method: 'POST', body: { texts, level, narration, knownWords } }).then(
+      (r) => r.results,
+    ),
   allowWord: (storyId: string, word: string) =>
     api<string[]>(`/stories/${storyId}/allowed-words`, { method: 'POST', body: { word } }),
   disallowWord: (storyId: string, word: string) =>

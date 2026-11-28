@@ -8,7 +8,11 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Fabula.Api.Controllers;
 
-public record AnalyzeTextsRequest([MaxLength(100)] IReadOnlyList<string> Texts, CefrLevel Level, [MaxLength(100)] IReadOnlyList<bool>? Narration = null);
+public record AnalyzeTextsRequest(
+    [MaxLength(100)] IReadOnlyList<string> Texts,
+    CefrLevel Level,
+    [MaxLength(100)] IReadOnlyList<bool>? Narration = null,
+    [MaxLength(400)] IReadOnlyList<string>? KnownWords = null);
 
 [ApiController]
 [Authorize(Policy = Policies.CanAuthor)]
@@ -44,7 +48,7 @@ public class MlController(MlClient ml) : ControllerBase
             return ValidationProblem($"Репліка не може бути довшою за {MaxTextLength} символів.");
         }
 
-        var analysis = await ml.AnalyzeAsync(request.Texts, request.Narration ?? [], request.Level, cancellationToken);
+        var analysis = await ml.AnalyzeAsync(request.Texts, request.Narration ?? [], request.Level, request.KnownWords ?? [], cancellationToken);
         return analysis is null
             ? Problem("Оцінка рівня тимчасово недоступна: ML-сервіс не відповідає.", statusCode: StatusCodes.Status503ServiceUnavailable)
             : Ok(analysis);

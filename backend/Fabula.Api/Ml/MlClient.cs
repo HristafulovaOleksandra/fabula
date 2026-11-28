@@ -28,14 +28,19 @@ public record MlLine(
     bool TooShort,
     IReadOnlyList<MlSentence> Sentences,
     IReadOnlyList<MlWord> Words,
-    IReadOnlyList<MlGrammar>? Grammar = null);
+    IReadOnlyList<MlGrammar>? Grammar = null,
+    IReadOnlyList<string>? IgnoredWords = null);
 
 public record MlAnalysis(string Model, IReadOnlyList<MlLine> Results, string? GrammarModel = null);
 
 public class MlClient(HttpClient http, ILogger<MlClient> logger)
 {
     public async Task<MlAnalysis?> AnalyzeAsync(
-        IReadOnlyList<string> texts, IReadOnlyList<bool> narration, CefrLevel targetLevel, CancellationToken cancellationToken)
+        IReadOnlyList<string> texts,
+        IReadOnlyList<bool> narration,
+        CefrLevel targetLevel,
+        IReadOnlyList<string> knownWords,
+        CancellationToken cancellationToken)
     {
         if (texts.Count == 0)
         {
@@ -45,7 +50,7 @@ public class MlClient(HttpClient http, ILogger<MlClient> logger)
         try
         {
             var response = await http.PostAsJsonAsync(
-                "/analyze", new { texts, narration, targetLevel = targetLevel.ToString() }, cancellationToken);
+                "/analyze", new { texts, narration, targetLevel = targetLevel.ToString(), knownWords }, cancellationToken);
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadFromJsonAsync<MlAnalysis>(cancellationToken);
         }

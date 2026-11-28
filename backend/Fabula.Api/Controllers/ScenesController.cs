@@ -139,7 +139,7 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
             Flip = c.Flip
         }));
         var lines = request.Lines.Select((l, index) => BuildLine(scene.Id, index, l, previousLines)).ToList();
-        await RateLinesAsync(lines, story.Level, cancellationToken);
+        await RateLinesAsync(lines, story, cancellationToken);
         db.Lines.AddRange(lines);
         db.Choices.AddRange(request.Choices.Select((c, index) => new Choice
         {
@@ -231,16 +231,16 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
         }
 
         var pending = story.Scenes.SelectMany(s => s.Lines).Where(l => l.Kind == LineKind.Speech && l.LevelCheckedAt is null).ToList();
-        await RateLinesAsync(pending, story.Level, cancellationToken);
+        await RateLinesAsync(pending, story, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return Ok(new { rated = pending.Count(l => l.LevelCheckedAt is not null), pending = pending.Count(l => l.LevelCheckedAt is null) });
     }
 
-    private async Task RateLinesAsync(List<Line> lines, CefrLevel storyLevel, CancellationToken cancellationToken)
+    private async Task RateLinesAsync(List<Line> lines, Story story, CancellationToken cancellationToken)
     {
         var pending = lines.Where(l => l.Kind == LineKind.Speech && l.LevelCheckedAt is null).ToList();
         var analysis = await ml.AnalyzeAsync(
-            pending.Select(l => l.Text).ToList(), pending.Select(l => l.Speaker.Length == 0).ToList(), storyLevel, cancellationToken);
+            pending.Select(l => l.Text).ToList(), pending.Select(l => l.Speaker.Length == 0).ToList(), story.Level, story.KnownWords(), cancellationToken);
         if (analysis is null || analysis.Results.Count != pending.Count)
         {
             return;

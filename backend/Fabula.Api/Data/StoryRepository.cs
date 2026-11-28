@@ -5,6 +5,11 @@ namespace Fabula.Api.Data;
 
 public static class StoryRepository
 {
+    public static Task<int> ResetLineLevelsAsync(FabulaDbContext db, Guid storyId, CancellationToken cancellationToken) =>
+        db.Lines
+            .Where(l => l.Kind == LineKind.Speech && db.Scenes.Any(s => s.Id == l.SceneId && s.StoryId == storyId))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(l => l.LevelCheckedAt, (DateTime?)null), cancellationToken);
+
     public static Task<Story?> LoadFullAsync(FabulaDbContext db, Guid id, CancellationToken cancellationToken, bool tracking = false)
     {
         IQueryable<Story> query = db.Stories
