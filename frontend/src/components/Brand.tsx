@@ -1,3 +1,4 @@
+import { pluralUk } from '../api/wallet'
 import arrowRight from '../assets/brand/arrow-right.webp'
 import catCelebrate from '../assets/brand/cat-celebrate.webp'
 import catDetective from '../assets/brand/cat-detective.webp'
@@ -38,7 +39,7 @@ export function Crystals({ amount, size = 18 }: { amount?: number; size?: number
     <span className={styles.crystals}>
       <img src={crystal} alt={amount === undefined ? 'кристали' : ''} width={size} height={size} className={styles.crystalIcon} />
       {amount !== undefined && <span>{amount}</span>}
-      {amount !== undefined && <span className={styles.visuallyHidden}> кристалів</span>}
+      {amount !== undefined && <span className={styles.visuallyHidden}> {pluralUk(amount, 'кристал', 'кристали', 'кристалів')}</span>}
     </span>
   )
 }
@@ -48,7 +49,7 @@ export function StreakFlame({ lit, size = 22, days }: { lit: boolean; size?: num
     <span className={styles.flame}>
       <img src={lit ? streakOn : streakOff} alt={days === undefined ? (lit ? 'вогник горить' : 'вогник згас') : ''} height={size} className={styles.flameIcon} />
       {days !== undefined && <span>{days}</span>}
-      {days !== undefined && <span className={styles.visuallyHidden}> днів поспіль</span>}
+      {days !== undefined && <span className={styles.visuallyHidden}> {pluralUk(days, 'день', 'дні', 'днів')} поспіль</span>}
     </span>
   )
 }

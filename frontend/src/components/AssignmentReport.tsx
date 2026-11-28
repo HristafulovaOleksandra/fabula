@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import type { AssignmentReport as Report, ReportWord } from '../api/types'
+import { pluralUk } from '../api/wallet'
 import { formatDue } from './assignmentFormat'
 import { ArrowRight } from './Brand'
 import styles from './Assignments.module.css'
@@ -54,7 +55,7 @@ export function AssignmentReportDialog({ assignmentId, onClose }: { assignmentId
               </div>
               <div>
                 <b>{report.attempts}</b>
-                <span>спроб · до кінця: {report.finishedAttempts}</span>
+                <span>{pluralUk(report.attempts, 'спроба', 'спроби', 'спроб')} · до кінця: {report.finishedAttempts}</span>
               </div>
               <div>
                 <b>
@@ -64,7 +65,7 @@ export function AssignmentReportDialog({ assignmentId, onClose }: { assignmentId
               </div>
               <div>
                 <b>{learned}</b>
-                <span>слів вивчено</span>
+                <span>{pluralUk(learned, 'слово вивчено', 'слова вивчено', 'слів вивчено')}</span>
               </div>
             </div>
 

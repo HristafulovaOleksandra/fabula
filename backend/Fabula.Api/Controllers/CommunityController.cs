@@ -83,7 +83,7 @@ public class CommunityController(FabulaDbContext db, ImageStorage storage) : Con
         imagePaths.AddRange(cast.SelectMany(c => c.States).Select(s => s.ImagePath).OfType<string>());
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var ratings = await db.StoryRatings.Where(r => r.UserId == user.Id).ToListAsync(cancellationToken);
+        var ratings = await db.StoryRatings.AsNoTracking().Where(r => r.UserId == user.Id).ToListAsync(cancellationToken);
         foreach (var rating in ratings)
         {
             await db.Stories.Where(s => s.Id == rating.StoryId).ExecuteUpdateAsync(update => update

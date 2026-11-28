@@ -38,11 +38,15 @@ export const REASON_LABELS: Record<TransactionReason, string> = {
   AdminAdjustment: 'Зміна адміністратором',
 }
 
+export function pluralUk(count: number, one: string, few: string, many: string) {
+  const lastTwo = Math.abs(count) % 100
+  const last = lastTwo % 10
+  if (lastTwo >= 11 && lastTwo <= 14) return many
+  if (last === 1) return one
+  if (last >= 2 && last <= 4) return few
+  return many
+}
+
 export function daysLabel(days: number) {
-  const lastTwo = days % 100
-  const last = days % 10
-  if (lastTwo >= 11 && lastTwo <= 14) return `${days} днів`
-  if (last === 1) return `${days} день`
-  if (last >= 2 && last <= 4) return `${days} дні`
-  return `${days} днів`
+  return `${days} ${pluralUk(days, 'день', 'дні', 'днів')}`
 }

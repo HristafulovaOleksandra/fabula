@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { Character, ChoiceResult, PlaySession, PlaySummary, Scene, StoryDetail, StoryWord, Wallet } from '../api/types'
-import { notifyWalletChanged, REASON_LABELS } from '../api/wallet'
+import { notifyWalletChanged, pluralUk, REASON_LABELS } from '../api/wallet'
 import { Crystals, Mascot, StreakFlame } from '../components/Brand'
 import { COVER_COLORS } from '../components/coverColors'
 import { framedImageStyle, sceneBackgroundFraming } from '../components/coverFraming'
@@ -84,6 +84,11 @@ export function PlayerPage() {
   const [choiceError, setChoiceError] = useState<string | null>(null)
   const [balance, setBalance] = useState<number | null>(null)
   const started = useRef(false)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!popup) stageRef.current?.focus({ preventScroll: true })
+  }, [popup, phase])
 
   useEffect(() => {
     if (started.current) return
@@ -240,15 +245,15 @@ export function PlayerPage() {
         <div className={styles.stats}>
           <div className="sticker">
             <b>{summary.scenesVisited}</b>
-            <span>сцен</span>
+            <span>{pluralUk(summary.scenesVisited, 'сцена', 'сцени', 'сцен')}</span>
           </div>
           <div className="sticker">
             <b>{summary.choicesMade}</b>
-            <span>виборів</span>
+            <span>{pluralUk(summary.choicesMade, 'вибір', 'вибори', 'виборів')}</span>
           </div>
           <div className="sticker">
             <b>{summary.wordsSaved.length}</b>
-            <span>слів у словнику</span>
+            <span>{pluralUk(summary.wordsSaved.length, 'слово', 'слова', 'слів')} у словнику</span>
           </div>
           <div className="sticker">
             <b>{Math.max(1, Math.round(summary.minutes))}</b>
@@ -331,7 +336,7 @@ export function PlayerPage() {
         <span className="level-badge">{story.level}</span>
       </header>
 
-      <div className={styles.stage} role="button" tabIndex={0} aria-label="Далі" onClick={advance} onKeyDown={onKey}>
+      <div ref={stageRef} className={styles.stage} role="button" tabIndex={0} aria-label="Далі" onClick={advance} onKeyDown={onKey}>
         <div className={styles.cast}>
           {scene.characters.map((character) => (
             <CharacterFigure key={character.position} character={character} active={!speakerIsCharacter || character.name === line?.speaker} />
@@ -372,7 +377,7 @@ export function PlayerPage() {
             return pending === choice.id ? (
               <div key={choice.id} className={styles.confirmChoice}>
                 <span>
-                  Списати {choice.priceCrystals} кристалів за цей вибір?{balance !== null && ` У тебе ${balance}.`}
+                  Списати {choice.priceCrystals} {pluralUk(choice.priceCrystals, 'кристал', 'кристали', 'кристалів')} за цей вибір?{balance !== null && ` У тебе ${balance}.`}
                 </span>
                 <button className="btn" disabled={busy} onClick={() => choose(choice.id)}>
                   Так

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { StorySummary } from '../api/types'
+import { pluralUk } from '../api/wallet'
 import { AGE_LABELS } from './ageRating'
 import { Crystals } from './Brand'
 import { RatingBadge } from './StarRating'
@@ -33,7 +34,7 @@ export function StoryCard({ story, to, badge, footer }: StoryCardProps) {
       </div>
       <h3>{story.title}</h3>
       <p className={styles.small}>
-        {story.tags.map((tag) => tag.name).join(' · ') || 'Без тегів'} · {story.sceneCount} сцен
+        {story.tags.map((tag) => tag.name).join(' · ') || 'Без тегів'} · {story.sceneCount} {pluralUk(story.sceneCount, 'сцена', 'сцени', 'сцен')}
       </p>
       <p className={styles.small}>{footer}</p>
     </Link>

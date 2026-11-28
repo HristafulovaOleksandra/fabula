@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { AuthorProfile, CountItem } from '../api/types'
+import { pluralUk } from '../api/wallet'
 import { useAuth } from '../auth/useAuth'
 import { Avatar } from '../components/Avatar'
 import { Mascot } from '../components/Brand'
@@ -134,7 +135,7 @@ export function AuthorPage() {
       ) : (
         <StoryGrid>
           {profile.stories.map((story) => (
-            <StoryCard key={story.id} story={story} to={`/stories/${story.id}`} footer={`${story.sceneCount} сцен`} />
+            <StoryCard key={story.id} story={story} to={`/stories/${story.id}`} footer={`${story.sceneCount} ${pluralUk(story.sceneCount, 'сцена', 'сцени', 'сцен')}`} />
           ))}
         </StoryGrid>
       )}

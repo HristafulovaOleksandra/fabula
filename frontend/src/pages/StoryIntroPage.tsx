@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { StoryAccess, StoryDetail } from '../api/types'
-import { notifyWalletChanged } from '../api/wallet'
+import { notifyWalletChanged, pluralUk } from '../api/wallet'
 import { useAuth } from '../auth/useAuth'
 import { formatDue } from '../components/assignmentFormat'
 import { AssignDialog } from '../components/Assignments'
@@ -26,7 +26,17 @@ export function StoryIntroPage() {
   useEffect(() => {
     api<StoryDetail>(`/stories/${storyId}`)
       .then(setStory)
-      .catch((caught) => setError(caught instanceof ApiError && caught.status === 404 ? 'Історію не знайдено.' : 'Не вдалося завантажити історію.'))
+      .catch((caught) =>
+        setError(
+          !(caught instanceof ApiError)
+            ? 'Не вдалося завантажити історію.'
+            : caught.status === 404
+              ? 'Історію не знайдено.'
+              : caught.status === 403
+                ? caught.message
+                : 'Не вдалося завантажити історію.',
+        ),
+      )
   }, [storyId])
 
   useEffect(() => {
@@ -76,7 +86,7 @@ export function StoryIntroPage() {
       ) : (
         <>
           <p>
-            Списати {access.price} кристалів? Після покупки історія лишається твоєю назавжди. У тебе {access.balance}.
+            Списати {access.price} {pluralUk(access.price, 'кристал', 'кристали', 'кристалів')}? Після покупки історія лишається твоєю назавжди. У тебе {access.balance}.
           </p>
           <div className={styles.buyActions}>
             <button className="btn" onClick={purchase} disabled={access.balance < access.price}>
@@ -90,7 +100,7 @@ export function StoryIntroPage() {
       )}
       {access.balance < access.price && (
         <p className={styles.small}>
-          Не вистачає {access.price - access.balance} кристалів. Проходь безкоштовні історії й виконуй щоденну ціль, щоб заробити.
+          Не вистачає {access.price - access.balance} {pluralUk(access.price - access.balance, 'кристала', 'кристалів', 'кристалів')}. Проходь безкоштовні історії й виконуй щоденну ціль, щоб заробити.
         </p>
       )}
       {buyError && <p className="error-text">{buyError}</p>}
@@ -125,7 +135,7 @@ export function StoryIntroPage() {
         </p>
         {story.description && <p>{story.description}</p>}
         <p className={styles.small}>
-          {story.scenes.length} сцен
+          {story.scenes.length} {pluralUk(story.scenes.length, 'сцена', 'сцени', 'сцен')}
           {story.priceCrystals > 0 && (
             <>
               {' · '}

@@ -66,7 +66,7 @@ function QueueCard({ item, onDone, readOnly }: { item: QueueItem; onDone: () => 
     }
   }
 
-  const kind = item.tag ? 'Тег' : item.status === 'Appealed' ? 'Оскарження' : 'Історія на перевірці'
+  const kind = item.tag ? 'Тег' : item.status === 'Appealed' || item.authorMessage ? 'Оскарження' : 'Історія на перевірці'
   return (
     <article className={`sticker ${styles.card}`}>
       <div className={styles.cardHead}>

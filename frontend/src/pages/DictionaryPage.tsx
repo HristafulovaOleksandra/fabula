@@ -192,9 +192,6 @@ export function DictionaryPage() {
       <div className={styles.header}>
         <div>
           <h1>Мій словник</h1>
-          <p className={styles.lead}>
-            Слова з історій. Слово вивчене після {LEARN_STREAK} правильних відповідей поспіль у тесті — або натисни «Знаю».
-          </p>
         </div>
         <button type="button" className="btn" disabled={testable === 0} onClick={() => setQuiz(true)}>
           Тест · {wordsLabel(Math.min(10, testable))}
