@@ -1,0 +1,60 @@
+{
+  "tags": [
+    "present_simple",
+    "present_continuous",
+    "past_simple",
+    "past_continuous",
+    "present_perfect",
+    "past_perfect",
+    "future_will",
+    "going_to",
+    "modal_verbs",
+    "passive",
+    "conditionals",
+    "comparison",
+    "relative_clauses",
+    "imperative",
+    "questions",
+    "there_is"
+  ],
+  "titles": {
+    "present_simple": "Present Simple",
+    "present_continuous": "Present Continuous",
+    "past_simple": "Past Simple",
+    "past_continuous": "Past Continuous",
+    "present_perfect": "Present Perfect",
+    "past_perfect": "Past Perfect",
+    "future_will": "Future (will)",
+    "going_to": "be going to",
+    "modal_verbs": "Modal verbs",
+    "passive": "Passive",
+    "conditionals": "Conditionals",
+    "comparison": "Comparatives / Superlatives",
+    "relative_clauses": "Relative clauses",
+    "imperative": "Imperative",
+    "questions": "Questions",
+    "there_is": "There is / there are"
+  },
+  "g1": {
+    "C": 30.0,
+    "class_weight": "balanced",
+    "thresholds": {
+      "present_simple": 0.6,
+      "present_continuous": 0.6,
+      "past_simple": 0.45,
+      "past_continuous": 0.25,
+      "present_perfect": 0.8,
+      "past_perfect": 0.5,
+      "future_will": 0.6,
+      "going_to": 0.75,
+      "modal_verbs": 0.6,
+      "passive": 0.6,
+      "conditionals": 0.3,
+      "comparison": 0.5,
+      "relative_clauses": 0.45,
+      "imperative": 0.25,
+      "questions": 0.6,
+      "there_is": 0.25
+    }
+  }
+}
