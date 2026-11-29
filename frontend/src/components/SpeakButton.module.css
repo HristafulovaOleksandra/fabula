@@ -1,0 +1,38 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: var(--line) solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.button:hover {
+  background: var(--color-surface);
+}
+
+.playing {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px rgba(32, 52, 140, 0.18);
+}
+
+.loading {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.slow {
+  white-space: nowrap;
+}
+
+.error {
+  color: var(--color-accent);
+}

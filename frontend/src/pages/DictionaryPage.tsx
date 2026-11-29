@@ -6,6 +6,8 @@ import { notifyWalletChanged, REASON_LABELS } from '../api/wallet'
 import { useAuth } from '../auth/useAuth'
 import { Crystals, Mascot } from '../components/Brand'
 import styles from './DictionaryPage.module.css'
+import { SpeakButton } from '../components/SpeakButton'
+import { WORD_VOICE } from '../api/tts'
 
 const LEARN_STREAK = 3
 
@@ -143,7 +145,10 @@ function Quiz({ onDone }: { onDone: () => void }) {
         Слово {index + 1} з {questions.length}
       </p>
       <p className={styles.instruction}>{toUkrainian ? 'Обери переклад' : 'Обери англійське слово'}</p>
-      <h2 className={styles.prompt}>{question.prompt}</h2>
+      <h2 className={styles.prompt}>
+        {question.prompt}
+        {toUkrainian && <SpeakButton text={question.prompt} voice={WORD_VOICE} label={question.prompt} />}
+      </h2>
       <div className={styles.options}>
         {question.options.map((option) => (
           <button
@@ -350,7 +355,10 @@ export function DictionaryPage() {
           {shown.map((word) => (
             <li key={word.id} className={styles.row}>
               <div className={styles.wordCell}>
-                <b>{word.word}</b>
+                <span className={styles.wordTitle}>
+                  <b>{word.word}</b>
+                  <SpeakButton text={word.word} voice={WORD_VOICE} size={16} label={word.word} className={styles.wordSpeak} />
+                </span>
                 <span>{word.translation || 'без перекладу'}</span>
                 {word.storyTitle && <small>з історії «{word.storyTitle}»</small>}
               </div>

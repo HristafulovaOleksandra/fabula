@@ -40,7 +40,9 @@ public class FabulaFactory : WebApplicationFactory<Program>
         {
             var check = services.Single(s => s.ImplementationType == typeof(PublishedStoriesCheck));
             services.Remove(check);
+            services.Remove(services.Single(s => s.ImplementationType == typeof(Fabula.Api.Tts.TtsWarmupService)));
             services.AddHttpClient<MlClient>().ConfigurePrimaryHttpMessageHandler(() => new FakeMlHandler());
+            services.AddHttpClient<Fabula.Api.Tts.TtsClient>().ConfigurePrimaryHttpMessageHandler(() => new FakeTtsHandler());
             services.AddTransient<IStartupFilter, TestIpStartupFilter>();
             services.Remove(services.Single(s => s.ServiceType == typeof(ImageStorage)));
             services.AddSingleton(new ImageStorage(UploadsPath));

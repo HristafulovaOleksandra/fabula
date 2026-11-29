@@ -15,6 +15,7 @@ public static class RateLimits
 {
     public const string Auth = "auth";
     public const string Ml = "ml";
+    public const string Tts = "tts";
 }
 
 public static class Policies

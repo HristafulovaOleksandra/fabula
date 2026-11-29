@@ -42,6 +42,22 @@ services:
       retries: 12
       start_period: 30s
 
+  tts-service:
+    build: ./tts-service
+    image: fabula-tts-service
+    container_name: fabula-tts-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./ml-research/models/tts:/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
   backend:
     build: ./backend
     image: fabula-backend
@@ -55,6 +71,7 @@ services:
       SMTP_HOST: ${DOCKER_SMTP_HOST:-mailpit}
       SMTP_PORT: ${DOCKER_SMTP_PORT:-1025}
       ML_SERVICE_URL: http://ml-service:8000
+      TTS_SERVICE_URL: http://tts-service:8001
     ports:
       - "5080:5080"
     volumes:
@@ -65,6 +82,8 @@ services:
       mailpit:
         condition: service_started
       ml-service:
+        condition: service_started
+      tts-service:
         condition: service_started
 
   frontend:

@@ -35,7 +35,8 @@ public class StoryCharactersController(FabulaDbContext db, StoryModeration moder
         {
             StoryId = story.Id,
             Name = request.Name.Trim(),
-            Order = story.Cast.Count == 0 ? 0 : story.Cast.Max(c => c.Order) + 1
+            Order = story.Cast.Count == 0 ? 0 : story.Cast.Max(c => c.Order) + 1,
+            Voice = request.Voice
         };
         ApplyStates(character, request, []);
         db.StoryCharacters.Add(character);
@@ -102,6 +103,7 @@ public class StoryCharactersController(FabulaDbContext db, StoryModeration moder
         }
 
         character.Name = newName;
+        character.Voice = request.Voice ?? character.Voice;
         ApplyStates(character, request, PlacementsOf(story, character.Id));
         story.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -135,6 +137,11 @@ public class StoryCharactersController(FabulaDbContext db, StoryModeration moder
         if (story.Cast.Any(c => c.Id != currentId && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
             return ValidationProblem("Персонаж з таким іменем уже є в цій історії.");
+        }
+
+        if (request.Voice is not null && !Fabula.Api.Tts.Voices.IsCharacterVoice(request.Voice))
+        {
+            return ValidationProblem("Невідомий голос.");
         }
 
         var states = request.States ?? [];
@@ -196,6 +203,26 @@ public class StoryCharactersController(FabulaDbContext db, StoryModeration moder
 
     private static IReadOnlyList<Character> PlacementsOf(Story story, Guid characterId) =>
         story.Scenes.SelectMany(s => s.Characters).Where(c => c.StoryCharacterId == characterId).ToList();
+
+    [HttpPut("~/api/stories/{storyId:guid}/narrator-voice")]
+    public async Task<ActionResult<object>> SetNarratorVoice(Guid storyId, NarratorVoiceRequest request, CancellationToken cancellationToken)
+    {
+        var story = await db.Stories.SingleOrDefaultAsync(s => s.Id == storyId, cancellationToken);
+        if (story is null || (story.AuthorId != User.UserId() && !User.IsAdmin()))
+        {
+            return NotFound();
+        }
+
+        if (!Fabula.Api.Tts.Voices.IsCharacterVoice(request.Voice))
+        {
+            return ValidationProblem("Невідомий голос.");
+        }
+
+        story.NarratorVoice = request.Voice;
+        story.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return Ok(new { narratorVoice = story.NarratorVoice });
+    }
 
     private async Task<Story?> LoadEditableStoryAsync(Guid storyId, CancellationToken cancellationToken)
     {

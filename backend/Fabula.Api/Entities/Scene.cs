@@ -72,6 +72,7 @@ public class StoryCharacter
     public Guid StoryId { get; set; }
     public required string Name { get; set; }
     public int Order { get; set; }
+    public string? Voice { get; set; }
 
     public List<StoryCharacterState> States { get; set; } = [];
 

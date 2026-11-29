@@ -7,6 +7,7 @@ import catSad from '../assets/brand/cat-sad.webp'
 import catThinking from '../assets/brand/cat-thinking.webp'
 import crystal from '../assets/brand/crystal.webp'
 import logo from '../assets/brand/logo.webp'
+import speaker from '../assets/brand/speaker.webp'
 import streakOff from '../assets/brand/streak-off.webp'
 import streakOn from '../assets/brand/streak-on.webp'
 import styles from './Brand.module.css'
@@ -28,6 +29,10 @@ export function ArrowRight({ size = 12 }: { size?: number }) {
 export function Mascot({ mood = 'happy', size = 180, className }: { mood?: MascotMood; size?: number; className?: string }) {
   const image = mascots[mood]
   return <img src={image.src} alt={image.alt} width={size} className={`${styles.mascot} ${className ?? ''}`} />
+}
+
+export function Speaker({ size = 20 }: { size?: number }) {
+  return <img src={speaker} alt="" aria-hidden="true" height={size} className={styles.speaker} />
 }
 
 export function Logo() {

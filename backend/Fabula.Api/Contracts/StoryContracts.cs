@@ -59,7 +59,8 @@ public record StoryDetailDto(
     int RatingCount,
     AgeRating AgeRating,
     StoryVisibility Visibility,
-    string ModerationNote);
+    string ModerationNote,
+    string NarratorVoice);
 
 public record StoryUpsertRequest(
     [Required, MinLength(1), MaxLength(200)] string Title,
@@ -88,11 +89,14 @@ public record CharacterDto(
 
 public record CharacterStateDto(Guid? Id, [Required, MinLength(1), MaxLength(30)] string Key, string? ImagePath);
 
-public record StoryCharacterDto(Guid Id, string Name, IReadOnlyList<CharacterStateDto> States);
+public record StoryCharacterDto(Guid Id, string Name, IReadOnlyList<CharacterStateDto> States, string Voice);
+
+public record NarratorVoiceRequest([Required] string Voice);
 
 public record StoryCharacterUpsertRequest(
     [Required, MinLength(1), MaxLength(60)] string Name,
-    [MaxLength(16)] IReadOnlyList<CharacterStateDto>? States);
+    [MaxLength(16)] IReadOnlyList<CharacterStateDto>? States,
+    string? Voice = null);
 
 public record LineDto(
     Guid? Id,

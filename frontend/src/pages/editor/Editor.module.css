@@ -1609,3 +1609,20 @@
 .choiceWrong .wrongToggle {
   color: var(--color-accent);
 }
+
+.voiceField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.voiceField > label {
+  min-width: 0;
+}
+
+.voiceField select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}

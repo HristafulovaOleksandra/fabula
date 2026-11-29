@@ -71,11 +71,13 @@ public static class Mapping
         story.RatingCount,
         story.AgeRating,
         story.Visibility,
-        forEditor ? story.ModerationNote : "");
+        forEditor ? story.ModerationNote : "",
+        Fabula.Api.Tts.StorySpeech.NarratorVoice(story));
 
     public static StoryCharacterDto ToDto(this StoryCharacter character) =>
         new(character.Id, character.Name, character.States.OrderBy(s => s.Order)
-            .Select(s => new CharacterStateDto(s.Id, s.Key, s.ImagePath)).ToList());
+            .Select(s => new CharacterStateDto(s.Id, s.Key, s.ImagePath)).ToList(),
+            character.Voice ?? Fabula.Api.Tts.Voices.Auto(character.Order));
 
     public static BackgroundDto ToDto(this Background background) =>
         new(background.Id, background.Name, background.ImagePath, background.OwnerId is null,

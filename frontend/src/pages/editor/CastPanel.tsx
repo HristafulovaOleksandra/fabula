@@ -3,6 +3,8 @@ import { errorText, studio, type CharacterForm } from '../../api/studio'
 import type { CharacterState, StoryCharacter, StoryDetail } from '../../api/types'
 import { BUILT_IN_STATES, isBuiltInState } from './characterStates'
 import { LibraryCharacterDialog } from '../../components/ImageLibrary'
+import { SpeakButton } from '../../components/SpeakButton'
+import { useVoices, voiceLabel, type VoiceList } from '../../api/tts'
 import { ImageInput } from './ImageInput'
 import { SaveStatusLine } from './SaveStatusLine'
 import { useAutosave } from './useAutosave'
@@ -11,7 +13,7 @@ import styles from './Editor.module.css'
 const MAX_STATES = 16
 
 function toForm(character: StoryCharacter): CharacterForm {
-  return { name: character.name, states: character.states.map((s) => ({ ...s })) }
+  return { name: character.name, states: character.states.map((s) => ({ ...s })), voice: character.voice }
 }
 
 function customStateProblem(states: CharacterState[]) {
@@ -33,7 +35,17 @@ function withSavedIds(value: CharacterForm, saved: StoryCharacter): CharacterFor
   }
 }
 
-function CharacterCard({ storyId, character, onChanged }: { storyId: string; character: StoryCharacter; onChanged: () => Promise<void> }) {
+function CharacterCard({
+  storyId,
+  character,
+  voices,
+  onChanged,
+}: {
+  storyId: string
+  character: StoryCharacter
+  voices: VoiceList | null
+  onChanged: () => Promise<void>
+}) {
   const [baseline, setBaseline] = useState(() => toForm(character))
   const [form, setForm] = useState(baseline)
   const [message, setMessage] = useState<string | null>(null)
@@ -49,7 +61,7 @@ function CharacterCard({ storyId, character, onChanged }: { storyId: string; cha
         ...BUILT_IN_STATES.map((b) => sent.states.find((s) => s.key === b.key)).filter((s): s is CharacterState => !!s?.imagePath),
         ...sent.states.filter((s) => !isBuiltInState(s.key)).map((s) => ({ ...s, key: s.key.trim() })),
       ]
-      const saved = await studio.saveCharacter(storyId, character.id, { name: sent.name.trim(), states })
+      const saved = await studio.saveCharacter(storyId, character.id, { name: sent.name.trim(), states, voice: sent.voice })
       setBaseline(withSavedIds(sent, saved))
       setForm((current) => withSavedIds(current, saved))
       await onChanged()
@@ -91,6 +103,25 @@ function CharacterCard({ storyId, character, onChanged }: { storyId: string; cha
           Ім'я
           <input value={form.name} maxLength={60} onChange={(e) => change({ ...form, name: e.target.value })} />
         </label>
+        {voices && (
+          <div className={styles.voiceField}>
+            <label className="field">
+              Голос
+              <select value={form.voice} onChange={(e) => change({ ...form, voice: e.target.value })}>
+                {voices.characters.map((voice) => (
+                  <option key={voice.id} value={voice.id}>
+                    {voiceLabel(voice)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SpeakButton
+              text={`Hello! My name is ${form.name.trim() || 'Alex'}. Nice to meet you.`}
+              voice={form.voice ?? voices.characters[0].id}
+              label="приклад голосу"
+            />
+          </div>
+        )}
       </div>
       <div className={styles.emotionGrid}>
         {BUILT_IN_STATES.map(({ key, label }) => (
@@ -166,7 +197,46 @@ function CharacterCard({ storyId, character, onChanged }: { storyId: string; cha
   )
 }
 
+function NarratorCard({ story, voices, onChanged }: { story: StoryDetail; voices: VoiceList; onChanged: () => Promise<void> }) {
+  const [voice, setVoice] = useState(story.narratorVoice)
+  const [error, setError] = useState<string | null>(null)
+
+  const change = async (next: string) => {
+    const previous = voice
+    setVoice(next)
+    setError(null)
+    try {
+      await studio.setNarratorVoice(story.id, next)
+      await onChanged()
+    } catch (caught) {
+      setVoice(previous)
+      setError(errorText(caught))
+    }
+  }
+
+  return (
+    <div className={styles.fieldset}>
+      <b>Оповідач</b>
+      <div className={styles.voiceField}>
+        <label className="field">
+          Голос оповідача
+          <select value={voice} onChange={(e) => change(e.target.value)}>
+            {voices.characters.map((item) => (
+              <option key={item.id} value={item.id}>
+                {voiceLabel(item)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <SpeakButton text="It was a quiet evening, and the old station was almost empty." voice={voice} label="приклад голосу оповідача" />
+      </div>
+      {error && <p className="error-text">{error}</p>}
+    </div>
+  )
+}
+
 export function CastPanel({ story, onChanged }: { story: StoryDetail; onChanged: () => Promise<void> }) {
+  const voices = useVoices()
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
@@ -185,8 +255,9 @@ export function CastPanel({ story, onChanged }: { story: StoryDetail; onChanged:
   return (
     <div className={styles.panel}>
       <h2>Персонажі</h2>
+      {voices && <NarratorCard story={story} voices={voices} onChanged={onChanged} />}
       {story.characters.map((character) => (
-        <CharacterCard key={character.id} storyId={story.id} character={character} onChanged={onChanged} />
+        <CharacterCard key={character.id} storyId={story.id} character={character} voices={voices} onChanged={onChanged} />
       ))}
       <div className={styles.addRow}>
         <input placeholder="Ім'я нового персонажа" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />

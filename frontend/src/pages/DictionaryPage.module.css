@@ -185,6 +185,11 @@
 }
 
 .prompt {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin: 4px 0 18px;
   font-family: var(--font-body);
   font-size: 1.6rem;
@@ -350,4 +355,16 @@
   margin: 10px 0 0;
   font-weight: 800;
   color: var(--color-success);
+}
+
+.wordTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wordSpeak {
+  min-height: 28px;
+  padding: 2px 8px;
 }

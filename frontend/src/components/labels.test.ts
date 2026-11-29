@@ -92,6 +92,7 @@ describe('character states', () => {
   const character: StoryCharacter = {
     id: '1',
     name: 'Anna',
+    voice: 'af_heart',
     states: [
       { id: 'a', key: 'neutral', imagePath: '/uploads/neutral.webp' },
       { id: 'b', key: 'happy', imagePath: '/uploads/happy.webp' },

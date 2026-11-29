@@ -29,6 +29,7 @@ public class Story
     public List<StoryCharacter> Cast { get; set; } = [];
     public List<StoryWord> Words { get; set; } = [];
     public List<string> AllowedWords { get; set; } = [];
+    public string? NarratorVoice { get; set; }
 
     public IReadOnlyList<string> KnownWords() =>
         Words.Select(w => w.Word.Trim()).Concat(AllowedWords).Where(w => w.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();

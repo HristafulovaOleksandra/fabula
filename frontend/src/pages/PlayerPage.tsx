@@ -3,12 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { Character, ChoiceResult, Line, PlaySession, PlaySummary, Scene, StoryDetail, StoryWord, Wallet } from '../api/types'
 import { notifyWalletChanged, pluralUk, REASON_LABELS } from '../api/wallet'
-import { Crystals, Mascot, StreakFlame } from '../components/Brand'
+import { Crystals, Mascot, Speaker, StreakFlame } from '../components/Brand'
+import { SpeakButton } from '../components/SpeakButton'
+import { lineVoice, playSpeech, prefetchSpeech, readAutoplay, stopSpeech, WORD_VOICE, writeAutoplay } from '../api/tts'
 import { COVER_COLORS } from '../components/coverColors'
 import { framedImageStyle, sceneBackgroundFraming } from '../components/coverFraming'
 import { placementStyle } from '../components/stageLayout'
 import { RateStory } from '../components/StarRating'
 import { findTargetWords } from '../components/targetWords'
+import { useAuth } from '../auth/useAuth'
 import styles from './PlayerPage.module.css'
 
 type Phase = 'loading' | 'lines' | 'choices' | 'summary' | 'error'
@@ -75,9 +78,10 @@ interface RuleCardProps {
   status?: RuleStatus
   onSave: (status: RuleStatus) => void
   renderEnglish: (text: string) => ReactNode
+  canSave: boolean
 }
 
-function RuleCard({ line, storyId, status, onSave, renderEnglish }: RuleCardProps) {
+function RuleCard({ line, storyId, status, onSave, renderEnglish, canSave }: RuleCardProps) {
   const [ukrainian, setUkrainian] = useState(false)
   const hasTranslation = !!line.ruleTextUk?.trim()
   const showUk = ukrainian && hasTranslation
@@ -126,7 +130,7 @@ function RuleCard({ line, storyId, status, onSave, renderEnglish }: RuleCardProp
       <p className={styles.ruleText}>{showUk ? line.ruleTextUk : renderEnglish(line.text)}</p>
       {line.ruleExample && <p className={styles.ruleExample}>{renderEnglish(line.ruleExample)}</p>}
       <div className={styles.ruleActions}>
-        {status === 'saved' ? (
+        {!canSave ? null : status === 'saved' ? (
           <small>Збережено в «Мій словник» → «Правила»</small>
         ) : (
           <button className="btn btn-ghost" disabled={status === 'saving'} onClick={save}>
@@ -145,6 +149,8 @@ function RuleCard({ line, storyId, status, onSave, renderEnglish }: RuleCardProp
 export function PlayerPage() {
   const { storyId } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const hasDictionary = user?.role !== 'Admin'
   const [story, setStory] = useState<StoryDetail | null>(null)
   const [session, setSession] = useState<PlaySession | null>(null)
   const [sceneId, setSceneId] = useState<string | null>(null)
@@ -192,6 +198,39 @@ export function PlayerPage() {
 
   const scene: Scene | undefined = useMemo(() => story?.scenes.find((s) => s.id === sceneId), [story, sceneId])
   const line = scene?.lines[lineIndex]
+  const [autoplay, setAutoplay] = useState(readAutoplay)
+  const voiceOf = useCallback(
+    (spoken: Line | undefined) =>
+      spoken && spoken.kind !== 'Rule' && story ? { text: spoken.text, voice: lineVoice(spoken.speaker, story.characters, story.narratorVoice) } : null,
+    [story],
+  )
+  const lineSpeech = voiceOf(line)
+
+  useEffect(() => {
+    stopSpeech()
+    if (!autoplay || !scene) return
+    if (phase === 'lines') {
+      const current = voiceOf(scene.lines[lineIndex])
+      if (current) playSpeech(current.text, current.voice).catch(() => undefined)
+      scene.lines.slice(lineIndex + 1, lineIndex + 3).forEach((upcoming) => {
+        const speech = voiceOf(upcoming)
+        if (speech) prefetchSpeech(speech.text, speech.voice)
+      })
+    } else if (phase === 'choices') {
+      scene.choices.forEach((choice) => {
+        const target = story?.scenes.find((s) => s.id === choice.nextSceneId)
+        const speech = voiceOf(target?.lines.find((l) => l.kind !== 'Rule'))
+        if (speech) prefetchSpeech(speech.text, speech.voice)
+      })
+    }
+  }, [phase, scene, lineIndex, autoplay, voiceOf, story])
+
+  useEffect(() => stopSpeech, [])
+
+  const toggleAutoplay = () => {
+    writeAutoplay(!autoplay)
+    setAutoplay(!autoplay)
+  }
 
   const finish = useCallback(async () => {
     if (!session) return
@@ -261,6 +300,10 @@ export function PlayerPage() {
   const openWord = async (event: MouseEvent | KeyboardEvent, word: StoryWord) => {
     event.stopPropagation()
     const base = { word: word.word, translations: [word.translation], target: true }
+    if (!hasDictionary) {
+      setPopup({ ...base, status: 'ready' })
+      return
+    }
     setPopup({ ...base, status: 'saving' })
     try {
       await api('/words', { method: 'POST', body: { word: word.word, translation: word.translation, storyId } })
@@ -427,6 +470,16 @@ export function PlayerPage() {
           ✕
         </button>
         <span className={styles.sceneTitle}>{scene.title}</span>
+        <button
+          type="button"
+          className={`${styles.autoplay} ${autoplay ? styles.autoplayOn : ''}`}
+          aria-pressed={autoplay}
+          title={autoplay ? 'Кожна репліка озвучується. Натисни, щоб вимкнути звук' : 'Звук вимкнено. Натисни, щоб увімкнути озвучку'}
+          onClick={toggleAutoplay}
+        >
+          <Speaker size={18} />
+          <span>{autoplay ? 'Озвучка' : 'Без звуку'}</span>
+        </button>
         <span className="level-badge">{story.level}</span>
       </header>
 
@@ -444,12 +497,14 @@ export function PlayerPage() {
             status={savedRules[line.ruleTitle ?? '']}
             onSave={(status) => setSavedRules((current) => ({ ...current, [line.ruleTitle ?? '']: status }))}
             renderEnglish={renderEnglish}
+            canSave={hasDictionary}
           />
         )}
 
         {phase === 'lines' && line && !isRuleLine && (
           <div className={`${styles.dialog} ${isNarration ? styles.narration : ''}`} aria-live="polite">
             {!isNarration && <span className={styles.speaker}>{line.speaker}</span>}
+            {autoplay && lineSpeech && <SpeakButton className={styles.lineSpeak} text={lineSpeech.text} voice={lineSpeech.voice} size={18} label="репліка" />}
             <p>{renderEnglish(line.text)}</p>
             <span className={styles.next} aria-hidden="true">
               ▶
@@ -500,6 +555,9 @@ export function PlayerPage() {
         <div className={styles.popupBackdrop} onClick={() => setPopup(null)}>
           <div className={`sticker ${styles.popup}`} role="dialog" aria-label="Переклад слова" onClick={(event) => event.stopPropagation()}>
             <b>{popup.word}</b>
+            <div className={styles.popupSpeak}>
+              <SpeakButton key={popup.word} text={popup.word} voice={WORD_VOICE} alternateSlow label={popup.word} />
+            </div>
             {popup.status === 'loading' ? (
               <span className={styles.translation}>Шукаємо переклад…</span>
             ) : popup.translations.length > 0 ? (
@@ -511,7 +569,7 @@ export function PlayerPage() {
             {popup.status === 'saving' && <small>Зберігаємо…</small>}
             {popup.status === 'error' && <small>Не вдалося зберегти, спробуй ще раз</small>}
             <div className={styles.popupActions}>
-              {!popup.target && popup.translations.length > 0 && popup.status !== 'saved' && (
+              {hasDictionary && !popup.target && popup.translations.length > 0 && popup.status !== 'saved' && (
                 <button className="btn" disabled={popup.status === 'saving'} onClick={addToDictionary}>
                   Додати в словник
                 </button>

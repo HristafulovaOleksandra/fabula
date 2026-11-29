@@ -23,6 +23,11 @@ public class WordsController(FabulaDbContext db, WordDictionary dictionary, Wall
     [HttpPost]
     public async Task<ActionResult<UserWordDto>> Save(SaveWordRequest request, CancellationToken cancellationToken)
     {
+        if (User.IsAdmin())
+        {
+            return Problem(statusCode: StatusCodes.Status403Forbidden, detail: "В адміністратора немає словника.");
+        }
+
         var userId = User.UserId();
         var surface = request.Word.Trim();
         var lemma = surface.ToLowerInvariant();

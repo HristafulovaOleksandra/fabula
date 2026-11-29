@@ -31,6 +31,11 @@ public class RulesController(FabulaDbContext db) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<UserRuleDto>> Save(SaveRuleRequest request, CancellationToken cancellationToken)
     {
+        if (User.IsAdmin())
+        {
+            return Problem(statusCode: StatusCodes.Status403Forbidden, detail: "В адміністратора немає словника.");
+        }
+
         var userId = User.UserId();
         var title = request.Title.Trim();
         var rule = await db.UserRules.SingleOrDefaultAsync(r => r.UserId == userId && r.Title == title, cancellationToken);

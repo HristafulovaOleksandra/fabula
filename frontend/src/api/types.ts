@@ -87,6 +87,7 @@ export interface StoryCharacter {
   id: string
   name: string
   states: CharacterState[]
+  voice: string
 }
 
 export interface Background {
@@ -202,6 +203,7 @@ export interface StoryDetail {
   ageRating: AgeRating
   visibility: StoryVisibility
   moderationNote: string
+  narratorVoice: string
 }
 
 export interface PlaySession {

@@ -19,6 +19,7 @@ export interface StoryForm {
 export interface CharacterForm {
   name: string
   states: CharacterState[]
+  voice?: string
 }
 
 export interface ScenePlacement {
@@ -104,6 +105,8 @@ export const studio = {
     api<StoryCharacter>(`/stories/${storyId}/characters`, { method: 'POST', body: form }),
   saveCharacter: (storyId: string, id: string, form: CharacterForm) =>
     api<StoryCharacter>(`/stories/${storyId}/characters/${id}`, { method: 'PUT', body: form }),
+  setNarratorVoice: (storyId: string, voice: string) =>
+    api<{ narratorVoice: string }>(`/stories/${storyId}/narrator-voice`, { method: 'PUT', body: { voice } }),
   deleteCharacter: (storyId: string, id: string) => api<void>(`/stories/${storyId}/characters/${id}`, { method: 'DELETE' }),
   createScene: (storyId: string, title: string) => api<Scene>(`/stories/${storyId}/scenes`, { method: 'POST', body: { title } }),
   saveScene: (storyId: string, id: string, form: SceneForm) => api<Scene>(`/stories/${storyId}/scenes/${id}`, { method: 'PUT', body: form }),

@@ -59,3 +59,9 @@
   margin: 0 6px;
   vertical-align: -1px;
 }
+
+.speaker {
+  display: block;
+  width: auto;
+  object-fit: contain;
+}

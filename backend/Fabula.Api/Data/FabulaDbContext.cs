@@ -114,6 +114,8 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
         model.Entity<StoryCharacter>(character =>
         {
             character.Property(c => c.Name).HasMaxLength(60);
+            character.Property(c => c.Voice).HasMaxLength(20);
+            model.Entity<Story>().Property(s => s.NarratorVoice).HasMaxLength(20);
             character.HasIndex(c => new { c.StoryId, c.Name }).IsUnique();
             character.HasMany(c => c.States).WithOne().HasForeignKey(s => s.StoryCharacterId);
         });

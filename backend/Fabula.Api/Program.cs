@@ -64,7 +64,18 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy(RateLimits.Ml, context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
+    options.AddPolicy(RateLimits.Tts, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 90, Window = TimeSpan.FromMinutes(1) }));
 });
+builder.Services.AddHttpClient<Fabula.Api.Tts.TtsClient>(client =>
+{
+    client.BaseAddress = new Uri(Environment.GetEnvironmentVariable("TTS_SERVICE_URL") is { Length: > 0 } url ? url : "http://localhost:8001");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
+builder.Services.AddSingleton<Fabula.Api.Tts.TtsCache>();
+builder.Services.AddSingleton<Fabula.Api.Tts.TtsWarmupQueue>();
+builder.Services.AddHostedService<Fabula.Api.Tts.TtsWarmupService>();
 builder.Services.AddHttpClient<MlClient>(client =>
 {
     client.BaseAddress = new Uri(Environment.GetEnvironmentVariable("ML_SERVICE_URL") is { Length: > 0 } url ? url : "http://localhost:8000");

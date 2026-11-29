@@ -5,6 +5,7 @@ using Fabula.Api.Economy;
 using Fabula.Api.Entities;
 using Fabula.Api.Notifications;
 using Fabula.Api.Moderation;
+using Fabula.Api.Tts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ namespace Fabula.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api")]
-public class PlayController(FabulaDbContext db, WalletService wallet, EconomySettings economy) : ControllerBase
+public class PlayController(FabulaDbContext db, WalletService wallet, EconomySettings economy, TtsWarmupQueue speech) : ControllerBase
 {
     [HttpGet("play/completed")]
     public async Task<ActionResult<IReadOnlyList<Guid>>> Completed(CancellationToken cancellationToken)
@@ -126,6 +127,12 @@ public class PlayController(FabulaDbContext db, WalletService wallet, EconomySet
         };
         db.GameSessions.Add(session);
         await db.SaveChangesAsync(cancellationToken);
+        var full = await StoryRepository.LoadFullAsync(db, story.Id, cancellationToken);
+        if (full is not null)
+        {
+            speech.Enqueue(StorySpeech.Items(full, StorySpeech.PlayOrder(full)));
+        }
+
         var purchased = await db.Transactions.AsNoTracking()
             .Where(t => t.UserId == userId && t.StoryId == story.Id && t.Reason == TransactionReason.PaidChoice && t.ChoiceId != null)
             .Select(t => t.ChoiceId!.Value)
