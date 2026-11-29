@@ -1,0 +1,11 @@
+,text,source,anotator_a,anotator_b,true,pred,prob,gap
+263,He forgot to buy cereal at the store.,SCoRE,B1,B2,B2,A2,0.8161244332067649,2
+169,Lots of sports have a goalie.,SCoRE,A1,A1,A1,B1,0.7714504413074988,2
+1077,An electric locomotive runs on electricity as the name suggests.,Wiki-Auto,C,B2,C,B1,0.6532757920245492,2
+410,"On August 10, a day of memorials began peacefully.",Wiki-Auto,A1,A2,A2,B2,0.6279154410494935,2
+1303,The circuit has been criticized by the drivers for its lack of overtaking opportunites.,Wiki-Auto,B1,B1,B1,C,0.6131512281089931,2
+286,The monster whom Harry killed was Voldemort.,SCoRE,A2,A2,A2,B2,0.598382985790912,2
+780,Most people infected with trichomonas vaginalis do not have any symptoms and can be undetected for years.,Wiki-Auto,B2,B2,B2,C,0.9783440322499142,1
+1040,"To diagnose a urinary tract infection in children, a positive urinary culture is required.",Wiki-Auto,B2,B2,B2,C,0.9659283094859361,1
+992,The signs and symptoms of African trypanosomiasis happen in two stages.,Wiki-Auto,B2,B2,B2,C,0.964128747779196,1
+790,Wet chemistry commonly uses laboratory glassware such as beakers and graduated cylinders to prevent materials from being contaminated or interfered with by unintended sources.,Wiki-Auto,B2,B2,B2,C,0.9291029620527014,1

@@ -101,3 +101,29 @@ def plot_confusion(y_true: Sequence[int], y_pred: Sequence[int], title: str, ax=
 
 def results_frame(rows: dict[str, dict[str, float]]) -> pd.DataFrame:
     return pd.DataFrame(rows).T.round(3)
+
+
+def paired_bootstrap(
+    y_true: Sequence[int],
+    pred_a: Sequence[int],
+    pred_b: Sequence[int],
+    metric=macro_f1,
+    n_resamples: int = 2000,
+    seed: int = 42,
+    alpha: float = 0.05,
+) -> dict[str, float]:
+    y_true = np.asarray(y_true)
+    pred_a = np.asarray(pred_a)
+    pred_b = np.asarray(pred_b)
+    rng = np.random.default_rng(seed)
+    differences = []
+    for _ in range(n_resamples):
+        index = rng.integers(0, len(y_true), len(y_true))
+        differences.append(metric(y_true[index], pred_a[index]) - metric(y_true[index], pred_b[index]))
+    differences = np.asarray(differences)
+    return {
+        "difference": float(metric(y_true, pred_a) - metric(y_true, pred_b)),
+        "low": float(np.quantile(differences, alpha / 2)),
+        "high": float(np.quantile(differences, 1 - alpha / 2)),
+        "share_not_better": float(np.mean(differences <= 0)),
+    }
