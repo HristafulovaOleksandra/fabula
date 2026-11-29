@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { errorText, studio, type CharacterForm } from '../../api/studio'
 import type { CharacterState, StoryCharacter, StoryDetail } from '../../api/types'
 import { BUILT_IN_STATES, isBuiltInState } from './characterStates'
+import { LibraryCharacterDialog } from '../../components/ImageLibrary'
 import { ImageInput } from './ImageInput'
 import { SaveStatusLine } from './SaveStatusLine'
 import { useAutosave } from './useAutosave'
@@ -168,6 +169,7 @@ function CharacterCard({ storyId, character, onChanged }: { storyId: string; cha
 export function CastPanel({ story, onChanged }: { story: StoryDetail; onChanged: () => Promise<void> }) {
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [picking, setPicking] = useState(false)
 
   const add = async () => {
     setError(null)
@@ -191,8 +193,21 @@ export function CastPanel({ story, onChanged }: { story: StoryDetail; onChanged:
         <button type="button" className="btn" disabled={!name.trim()} onClick={add}>
           + Додати
         </button>
+        <button type="button" className="btn btn-ghost" onClick={() => setPicking(true)}>
+          Обрати готового
+        </button>
       </div>
       {error && <p className="error-text">{error}</p>}
+      {picking && (
+        <LibraryCharacterDialog
+          storyId={story.id}
+          onClose={() => setPicking(false)}
+          onAdded={async () => {
+            setPicking(false)
+            await onChanged()
+          }}
+        />
+      )}
     </div>
   )
 }

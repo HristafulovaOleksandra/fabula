@@ -14,6 +14,8 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
     public DbSet<Character> Characters => Set<Character>();
     public DbSet<StoryCharacter> StoryCharacters => Set<StoryCharacter>();
     public DbSet<StoryCharacterState> StoryCharacterStates => Set<StoryCharacterState>();
+    public DbSet<LibraryCharacter> LibraryCharacters => Set<LibraryCharacter>();
+    public DbSet<LibraryCharacterState> LibraryCharacterStates => Set<LibraryCharacterState>();
     public DbSet<Line> Lines => Set<Line>();
     public DbSet<Choice> Choices => Set<Choice>();
     public DbSet<UserWord> UserWords => Set<UserWord>();
@@ -120,6 +122,24 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
         {
             state.Property(s => s.Key).HasMaxLength(30);
             state.HasIndex(s => new { s.StoryCharacterId, s.Key }).IsUnique();
+        });
+
+        model.Entity<Background>(background =>
+        {
+            background.Property(b => b.Category).HasMaxLength(Library.MaxCategoryLength);
+        });
+
+        model.Entity<LibraryCharacter>(character =>
+        {
+            character.Property(c => c.Name).HasMaxLength(60);
+            character.Property(c => c.Category).HasMaxLength(Library.MaxCategoryLength);
+            character.HasMany(c => c.States).WithOne().HasForeignKey(s => s.LibraryCharacterId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<LibraryCharacterState>(state =>
+        {
+            state.Property(s => s.Key).HasMaxLength(30);
+            state.HasIndex(s => new { s.LibraryCharacterId, s.Key }).IsUnique();
         });
         model.Entity<UserWord>().HasIndex(w => new { w.UserId, w.Lemma }).IsUnique();
         model.Entity<WordAnswer>(answer =>

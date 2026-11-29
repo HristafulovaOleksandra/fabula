@@ -10,6 +10,8 @@ import { useAutosave } from './useAutosave'
 import { StageEditor } from './StageEditor'
 import { CENTERED_FRAMING, SCENE_FRAME_ASPECT, sceneBackgroundFraming } from '../../components/coverFraming'
 import { FrameDialog } from '../../components/FrameDialog'
+import { CategoryTabs, countBy } from '../../components/ImageLibrary'
+import { backgroundTab, backgroundTabs, OWN_BACKGROUNDS } from '../../components/libraryCategories'
 import { storyGrammarCodes } from './grammar'
 import { RuleEditor } from './RuleEditor'
 import { emptyRule } from './ruleTemplates'
@@ -92,6 +94,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
   const [backgrounds, setBackgrounds] = useState<Background[]>([])
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [framingBackground, setFramingBackground] = useState(false)
+  const [backgroundCategory, setBackgroundCategory] = useState<string | null>(null)
   const [openLine, setOpenLine] = useState<number | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -167,6 +170,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
       const name = file.name.replace(/\.[^.]+$/, '').slice(0, 100) || 'Фон'
       const background = await studio.uploadBackground(name, file)
       setBackgrounds((list) => [...list, background])
+      setBackgroundCategory(OWN_BACKGROUNDS)
       chooseBackground(background.id)
       setFramingBackground(true)
     } catch (caught) {
@@ -177,7 +181,11 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
   }
 
   const otherScenes = story.scenes.filter((s) => s.id !== scene.id)
-  const backgroundPath = backgrounds.find((b) => b.id === form.backgroundId)?.imagePath ?? null
+  const selectedBackground = backgrounds.find((b) => b.id === form.backgroundId)
+  const backgroundPath = selectedBackground?.imagePath ?? (form.backgroundId === scene.backgroundId ? scene.backgroundImagePath : null)
+  const categoryTabs = backgroundTabs(backgrounds)
+  const activeCategory = backgroundCategory ?? (selectedBackground ? backgroundTab(selectedBackground) : categoryTabs[0] ?? null)
+  const shownBackgrounds = categoryTabs.length < 2 ? backgrounds : backgrounds.filter((b) => backgroundTab(b) === activeCategory)
 
   return (
     <div className={styles.panel}>
@@ -191,6 +199,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
 
       <fieldset className={styles.fieldset}>
         <legend>Фон</legend>
+        <CategoryTabs tabs={categoryTabs} active={activeCategory} counts={countBy(backgrounds, backgroundTab)} onChange={setBackgroundCategory} />
         <div className={styles.backgroundGrid}>
           <button
             type="button"
@@ -199,7 +208,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
           >
             <span className={styles.noBackground}>Без фону</span>
           </button>
-          {backgrounds.map((background) => (
+          {shownBackgrounds.map((background) => (
             <button
               type="button"
               key={background.id}
@@ -207,7 +216,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
               className={`${styles.backgroundTile} ${form.backgroundId === background.id ? styles.tileOn : ''}`}
               onClick={() => form.backgroundId !== background.id && chooseBackground(background.id)}
             >
-              <img src={background.imagePath} alt={background.name} />
+              <img src={background.imagePath} alt={background.name} loading="lazy" />
             </button>
           ))}
           <button type="button" className={`${styles.backgroundTile} ${styles.uploadTile}`} onClick={() => fileInput.current?.click()}>

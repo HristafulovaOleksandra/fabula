@@ -8,9 +8,10 @@ import { AGE_LABELS } from '../components/ageRating'
 import { Mascot } from '../components/Brand'
 import { FlaggedText } from './editor/ModerationSummary'
 import { AdminMlStats } from './AdminMlStats'
+import { AdminLibrary } from './AdminLibrary'
 import styles from './AdminPage.module.css'
 
-type Tab = 'queue' | 'history' | 'users' | 'ml'
+type Tab = 'queue' | 'history' | 'users' | 'ml' | 'library'
 
 const ROLE_LABELS: Record<UserRole, string> = { Student: 'Учень', Author: 'Автор', Admin: 'Адміністратор' }
 
@@ -251,6 +252,7 @@ export function AdminPage() {
             ['history', 'Рішення'],
             ['users', 'Користувачі'],
             ['ml', 'Статистика ML'],
+            ['library', 'Бібліотека зображень'],
           ] as const
         ).map(([value, label]) => (
           <button key={value} type="button" role="tab" aria-selected={tab === value} className={tab === value ? styles.tabOn : ''} onClick={() => setTab(value)}>
@@ -262,6 +264,7 @@ export function AdminPage() {
       {tab === 'history' && <Queue history />}
       {tab === 'users' && <Users />}
       {tab === 'ml' && <AdminMlStats />}
+      {tab === 'library' && <AdminLibrary />}
     </div>
   )
 }

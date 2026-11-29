@@ -44,6 +44,37 @@ public class StoryCharactersController(FabulaDbContext db, StoryModeration moder
         return Ok(character.ToDto());
     }
 
+    [HttpPost("from-library")]
+    public async Task<ActionResult<StoryCharacterDto>> FromLibrary(Guid storyId, FromLibraryRequest request, CancellationToken cancellationToken)
+    {
+        var story = await LoadEditableStoryAsync(storyId, cancellationToken);
+        var template = await db.LibraryCharacters.AsNoTracking().Include(c => c.States)
+            .SingleOrDefaultAsync(c => c.Id == request.LibraryCharacterId, cancellationToken);
+        if (story is null || template is null)
+        {
+            return NotFound();
+        }
+
+        var name = template.Name;
+        for (var number = 2; story.Cast.Any(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)); number++)
+        {
+            name = $"{template.Name} {number}";
+        }
+
+        var character = new StoryCharacter
+        {
+            StoryId = story.Id,
+            Name = name,
+            Order = story.Cast.Count == 0 ? 0 : story.Cast.Max(c => c.Order) + 1,
+            States = template.States.OrderBy(s => s.Order)
+                .Select((s, index) => new StoryCharacterState { Key = s.Key, ImagePath = s.ImagePath, Order = index }).ToList()
+        };
+        db.StoryCharacters.Add(character);
+        story.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return Ok(character.ToDto());
+    }
+
     [HttpPut("{characterId:guid}")]
     public async Task<ActionResult<StoryCharacterDto>> Update(
         Guid storyId, Guid characterId, StoryCharacterUpsertRequest request, CancellationToken cancellationToken)
@@ -107,7 +138,8 @@ public class StoryCharactersController(FabulaDbContext db, StoryModeration moder
         }
 
         var states = request.States ?? [];
-        if (states.Any(s => s.ImagePath is not null && !s.ImagePath.StartsWith(CharacterImagesPrefix)))
+        if (states.Any(s => s.ImagePath is not null && !s.ImagePath.StartsWith(CharacterImagesPrefix)
+                                                    && !s.ImagePath.StartsWith(Library.PathPrefix + "characters/")))
         {
             return ValidationProblem("Картинку персонажа треба спершу завантажити.");
         }

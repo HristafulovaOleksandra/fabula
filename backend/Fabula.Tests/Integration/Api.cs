@@ -50,6 +50,25 @@ public class Api(FabulaFactory factory)
         return new Reply(response.StatusCode, json);
     }
 
+    public static readonly byte[] TinyPng = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+
+    public async Task<Reply> Upload(string path, IReadOnlyDictionary<string, string> fields, string token, string fileName = "picture.png", byte[]? bytes = null)
+    {
+        using var form = new MultipartFormDataContent();
+        foreach (var (name, value) in fields)
+        {
+            form.Add(new StringContent(value), name);
+        }
+
+        form.Add(new ByteArrayContent(bytes ?? TinyPng), "file", fileName);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api" + path) { Content = form };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await client.SendAsync(request);
+        var text = await response.Content.ReadAsStringAsync();
+        return new Reply(response.StatusCode, text.Length > 0 && text[0] is '{' or '[' ? JsonNode.Parse(text) : null);
+    }
+
     public Task<Reply> Get(string path, string? token = null) => Send(HttpMethod.Get, path, null, token);
 
     public Task<Reply> Post(string path, object? body = null, string? token = null) => Send(HttpMethod.Post, path, body, token);

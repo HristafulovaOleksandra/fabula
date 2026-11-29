@@ -21,10 +21,20 @@ public class MediaController(FabulaDbContext db, ImageStorage storage) : Control
     {
         var userId = User.UserId();
         var backgrounds = await db.Backgrounds.AsNoTracking()
-            .Where(b => b.OwnerId == null || b.OwnerId == userId)
-            .OrderBy(b => b.OwnerId != null).ThenBy(b => b.Name)
+            .Where(b => (b.OwnerId == null && !b.Archived) || b.OwnerId == userId)
+            .OrderBy(b => b.OwnerId != null).ThenBy(b => b.Category).ThenBy(b => b.Name)
             .ToListAsync(cancellationToken);
         return Ok(backgrounds.Select(b => b.ToDto()).ToList());
+    }
+
+    [Authorize(Policy = Policies.CanAuthor)]
+    [HttpGet("library/characters")]
+    public async Task<ActionResult<IReadOnlyList<LibraryCharacterDto>>> LibraryCharacters(CancellationToken cancellationToken)
+    {
+        var characters = await db.LibraryCharacters.AsNoTracking().Include(c => c.States)
+            .OrderBy(c => c.Category).ThenBy(c => c.Name)
+            .ToListAsync(cancellationToken);
+        return Ok(characters.Select(c => c.ToDto()).ToList());
     }
 
     [Authorize(Policy = Policies.CanAuthor)]
@@ -44,7 +54,7 @@ public class MediaController(FabulaDbContext db, ImageStorage storage) : Control
             {
                 Name = name.Trim(),
                 ImagePath = await storage.SaveAsync(file, "backgrounds", cancellationToken),
-                OwnerId = User.IsAdmin() ? null : User.UserId(),
+                OwnerId = User.UserId(),
                 CreatedAt = DateTime.UtcNow
             };
             db.Backgrounds.Add(background);

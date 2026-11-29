@@ -94,6 +94,36 @@ export interface Background {
   name: string
   imagePath: string
   isLibrary: boolean
+  category: string | null
+}
+
+export interface LibraryCharacter {
+  id: string
+  name: string
+  category: string
+  states: CharacterState[]
+}
+
+export interface LibraryBackgroundAdmin {
+  id: string
+  name: string
+  imagePath: string
+  category: string
+  usedInScenes: number
+}
+
+export interface LibraryCharacterAdmin {
+  id: string
+  name: string
+  category: string
+  states: CharacterState[]
+  usedInStories: number
+}
+
+export interface LibraryAdmin {
+  backgrounds: LibraryBackgroundAdmin[]
+  characters: LibraryCharacterAdmin[]
+  categories: string[]
 }
 
 export interface Line {

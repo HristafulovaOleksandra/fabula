@@ -1,5 +1,5 @@
 import { api, ApiError, tokenStore } from './client'
-import type { Background, CefrLevel, CharacterPosition, CharacterState, Economy, GrammarInfo, LineAnalysis, LineKind, Scene, StoryCharacter, StoryDetail, StorySummary, StoryVisibility, StoryWord, Tag } from './types'
+import type { Background, CefrLevel, LibraryCharacter, CharacterPosition, CharacterState, Economy, GrammarInfo, LineAnalysis, LineKind, Scene, StoryCharacter, StoryDetail, StorySummary, StoryVisibility, StoryWord, Tag } from './types'
 
 export interface StoryForm {
   title: string
@@ -92,6 +92,9 @@ export const studio = {
   translate: (word: string) =>
     api<{ word: string; translations: string[] }>(`/dictionary?word=${encodeURIComponent(word)}`).then((result) => result.translations),
   backgrounds: () => api<Background[]>('/backgrounds'),
+  libraryCharacters: () => api<LibraryCharacter[]>('/library/characters'),
+  characterFromLibrary: (storyId: string, libraryCharacterId: string) =>
+    api<StoryCharacter>(`/stories/${storyId}/characters/from-library`, { method: 'POST', body: { libraryCharacterId } }),
   createStory: (title: string) =>
     api<StoryDetail>('/stories', { method: 'POST', body: { title, description: '', level: 'A2', priceCrystals: 0, tagIds: [], words: [] } }),
   saveStory: (id: string, form: StoryForm) => api<StoryDetail>(`/stories/${id}`, { method: 'PUT', body: form }),

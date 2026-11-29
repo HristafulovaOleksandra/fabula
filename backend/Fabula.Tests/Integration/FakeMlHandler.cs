@@ -10,6 +10,7 @@ public class FakeMlHandler : HttpMessageHandler
     public const string ForbiddenWord = "forbiddenword";
     public const string RudeWord = "rudeword";
     public const string HardWord = "complicated";
+    public const string UnsafeImageMarker = "UNSAFE-IMAGE";
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -20,7 +21,7 @@ public class FakeMlHandler : HttpMessageHandler
             "/health" => new JsonObject { ["status"] = "ok", ["model"] = "fake-model" },
             "/calibration" => new JsonObject(),
             "/grammar" => new JsonObject { ["model"] = "fake-grammar", ["tags"] = new JsonArray("questions", "future_will"), ["baseRates"] = new JsonObject { ["questions"] = 0.3, ["future_will"] = 0.08 } },
-            "/moderate/image" => Moderation("6+", "ok"),
+            "/moderate/image" => body!.Contains(UnsafeImageMarker) ? Moderation("16+", "review") : Moderation("6+", "ok"),
             "/moderate/texts" => new JsonObject { ["results"] = new JsonArray(Texts(body).Select(text => (JsonNode)ModerateText(text)).ToArray()) },
             "/analyze" => new JsonObject
             {

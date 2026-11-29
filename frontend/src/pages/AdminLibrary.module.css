@@ -1,0 +1,199 @@
+.library {
+  display: grid;
+  gap: 12px;
+}
+
+.library > p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-text-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.addForm {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.addForm > b {
+  grid-column: 1 / -1;
+}
+
+.addForm > .error-text,
+.addForm > span {
+  grid-column: 1 / -1;
+}
+
+.addForm input:not([type='file']),
+.addForm select,
+.editFields input,
+.editFields select,
+.addState input {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: var(--line) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  font: inherit;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.backgroundGrid,
+.characterGrid {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.backgroundGrid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.characterGrid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 10px;
+  background: var(--color-paper);
+}
+
+.backgroundImage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.states {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.state {
+  display: grid;
+  grid-template-rows: 130px auto;
+  gap: 2px;
+  margin: 0;
+  flex: 0 0 86px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.state img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.state figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.state figcaption button {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.danger {
+  color: var(--color-accent);
+}
+
+.editFields {
+  display: grid;
+  gap: 6px;
+}
+
+.addState {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.fileButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .addForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.addForm > label {
+  min-width: 0;
+}
+
+.addForm input[type='file'] {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.customCategory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.customCategory button {
+  min-width: 38px;
+  border: var(--line) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  color: var(--color-primary);
+  font-weight: 800;
+  cursor: pointer;
+}

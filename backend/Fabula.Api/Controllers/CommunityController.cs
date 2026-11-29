@@ -107,7 +107,7 @@ public class CommunityController(FabulaDbContext db, ImageStorage storage) : Con
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        foreach (var path in imagePaths.Distinct())
+        foreach (var path in imagePaths.Distinct().Where(p => !p.StartsWith(Library.PathPrefix)))
         {
             storage.DeleteIfOwned(path);
         }

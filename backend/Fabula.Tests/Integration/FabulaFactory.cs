@@ -2,6 +2,7 @@ using System.Net;
 using Fabula.Api.Data;
 using Fabula.Api.Ml;
 using Fabula.Api.Moderation;
+using Fabula.Api.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -16,6 +17,7 @@ public class FabulaFactory : WebApplicationFactory<Program>
 {
     public const string TestIpHeader = "X-Test-Ip";
     private const string Database = "fabula_test";
+    public static readonly string UploadsPath = Path.Combine(Path.GetTempPath(), "fabula_test_uploads");
 
     public FabulaFactory()
     {
@@ -40,6 +42,8 @@ public class FabulaFactory : WebApplicationFactory<Program>
             services.Remove(check);
             services.AddHttpClient<MlClient>().ConfigurePrimaryHttpMessageHandler(() => new FakeMlHandler());
             services.AddTransient<IStartupFilter, TestIpStartupFilter>();
+            services.Remove(services.Single(s => s.ServiceType == typeof(ImageStorage)));
+            services.AddSingleton(new ImageStorage(UploadsPath));
         });
     }
 

@@ -6,7 +6,37 @@ public class Background
     public required string Name { get; set; }
     public required string ImagePath { get; set; }
     public Guid? OwnerId { get; set; }
+    public string? Category { get; set; }
+    public bool Archived { get; set; }
     public DateTime CreatedAt { get; set; }
+}
+
+public static class Library
+{
+    public const string NoCategory = "Без теми";
+    public const string BackgroundsFolder = "library/backgrounds";
+    public const string CharactersFolder = "library/characters";
+    public const string PathPrefix = "/uploads/library/";
+    public const int MaxCategoryLength = 40;
+}
+
+public class LibraryCharacter
+{
+    public Guid Id { get; set; }
+    public required string Name { get; set; }
+    public string? Category { get; set; }
+    public DateTime CreatedAt { get; set; }
+
+    public List<LibraryCharacterState> States { get; set; } = [];
+}
+
+public class LibraryCharacterState
+{
+    public Guid Id { get; set; }
+    public Guid LibraryCharacterId { get; set; }
+    public required string Key { get; set; }
+    public required string ImagePath { get; set; }
+    public int Order { get; set; }
 }
 
 public class Scene

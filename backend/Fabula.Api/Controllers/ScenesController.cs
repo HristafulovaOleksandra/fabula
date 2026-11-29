@@ -85,11 +85,11 @@ public class ScenesController(FabulaDbContext db, EconomySettings economy, MlCli
             return ValidationProblem("Вибір може вести лише до сцени цієї історії.");
         }
 
-        if (request.BackgroundId is not null)
+        if (request.BackgroundId is not null && request.BackgroundId != scene.BackgroundId)
         {
             var userId = User.UserId();
             var backgroundAllowed = await db.Backgrounds.AnyAsync(
-                b => b.Id == request.BackgroundId && (b.OwnerId == null || b.OwnerId == userId), cancellationToken);
+                b => b.Id == request.BackgroundId && ((b.OwnerId == null && !b.Archived) || b.OwnerId == userId), cancellationToken);
             if (!backgroundAllowed)
             {
                 return ValidationProblem("Фон не знайдено.");

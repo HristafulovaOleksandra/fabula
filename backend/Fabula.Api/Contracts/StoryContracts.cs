@@ -141,7 +141,19 @@ public record SceneUpsertRequest(
     [Range(0, 100)] double BackgroundFocusY = 50,
     [Range(1, 3)] double BackgroundZoom = 1);
 
-public record BackgroundDto(Guid Id, string Name, string ImagePath, bool IsLibrary);
+public record BackgroundDto(Guid Id, string Name, string ImagePath, bool IsLibrary, string? Category);
+
+public record LibraryCharacterDto(Guid Id, string Name, string Category, IReadOnlyList<CharacterStateDto> States);
+
+public record FromLibraryRequest(Guid LibraryCharacterId);
+
+public record LibraryBackgroundAdminDto(Guid Id, string Name, string ImagePath, string Category, int UsedInScenes);
+
+public record LibraryCharacterAdminDto(Guid Id, string Name, string Category, IReadOnlyList<CharacterStateDto> States, int UsedInStories);
+
+public record LibraryAdminDto(IReadOnlyList<LibraryBackgroundAdminDto> Backgrounds, IReadOnlyList<LibraryCharacterAdminDto> Characters, IReadOnlyList<string> Categories);
+
+public record LibraryItemUpdateRequest([Required, MinLength(1), MaxLength(80)] string Name, [MaxLength(40)] string? Category);
 
 public record UploadResponse(string Path);
 

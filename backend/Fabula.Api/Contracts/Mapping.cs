@@ -78,5 +78,10 @@ public static class Mapping
             .Select(s => new CharacterStateDto(s.Id, s.Key, s.ImagePath)).ToList());
 
     public static BackgroundDto ToDto(this Background background) =>
-        new(background.Id, background.Name, background.ImagePath, background.OwnerId is null);
+        new(background.Id, background.Name, background.ImagePath, background.OwnerId is null,
+            background.OwnerId is null ? background.Category ?? Library.NoCategory : null);
+
+    public static LibraryCharacterDto ToDto(this LibraryCharacter character) =>
+        new(character.Id, character.Name, character.Category ?? Library.NoCategory, character.States.OrderBy(s => s.Order)
+            .Select(s => new CharacterStateDto(s.Id, s.Key, s.ImagePath)).ToList());
 }
