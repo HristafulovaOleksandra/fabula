@@ -273,3 +273,25 @@ def test_kept_words_are_ignored_in_each_sentence_of_narration(client):
     assert [s["start"] for s in kept["sentences"]] == [s["start"] for s in plain["sentences"]]
     assert kept["sentences"][0]["score"] < plain["sentences"][0]["score"]
     assert kept["sentences"][1] == plain["sentences"][1]
+
+
+def test_cefr_phrases_are_marked_as_one_unit(client):
+    result = analyze(client, ["We must stop climate change and the carbon dioxide."], target="A2")[0]
+    phrases = {word["text"]: word for word in result["words"] if word["phrase"]}
+    assert set(phrases) == {"climate change", "carbon dioxide"}
+    assert phrases["carbon dioxide"]["level"] == "B2"
+    assert phrases["carbon dioxide"]["aboveTarget"]
+    assert "dioxide" not in {word["text"] for word in result["words"]}
+
+
+def test_phrase_can_be_easier_than_its_words(client):
+    result = analyze(client, ["I paid with my credit cards."], target="A1")[0]
+    card = next(word for word in result["words"] if word["phrase"])
+    assert card["text"] == "credit cards"
+    assert card["lemma"] == "credit card"
+    assert not card["aboveTarget"]
+
+
+def test_literal_verb_phrases_and_passive_are_not_phrases(client):
+    results = analyze(client, ["This tool is used to cut wood.", "Turn to the left, please."], target="A2")
+    assert not any(word["phrase"] for result in results for word in result["words"])

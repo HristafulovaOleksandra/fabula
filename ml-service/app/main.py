@@ -17,6 +17,7 @@ from .cefr_model import CefrModel
 from .grammar import GrammarModel
 from .known_words import Phrase, normalize, simplify
 from .moderation import ImageModerator, TextModerator
+from .phrases import PhraseLexicon
 from .words import WordAnalyzer
 
 Level = Literal["A1", "A2", "B1", "B2", "C"]
@@ -30,7 +31,7 @@ async def lifespan(_: FastAPI):
     state["extractor"] = extractor
     state["model"] = CefrModel()
     state["grammar"] = GrammarModel()
-    state["words"] = WordAnalyzer(extractor.lexicon)
+    state["words"] = WordAnalyzer(extractor.lexicon, PhraseLexicon.load(settings.WORDLIST_DIR, extractor.nlp, extractor.lexicon))
     state["moderator"] = TextModerator()
     state["images"] = ImageModerator()
     yield
@@ -56,6 +57,7 @@ class WordResult(BaseModel):
     above_target: bool = Field(serialization_alias="aboveTarget")
     rare: bool
     simpler: list[str]
+    phrase: bool = False
 
 
 class SentenceResult(BaseModel):

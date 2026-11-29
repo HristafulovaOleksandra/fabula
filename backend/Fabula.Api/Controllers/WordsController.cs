@@ -13,7 +13,7 @@ namespace Fabula.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/words")]
-public class WordsController(FabulaDbContext db, WordDictionary dictionary, WalletService wallet, EconomySettings economy) : ControllerBase
+public class WordsController(FabulaDbContext db, QuizDistractors distractors, WalletService wallet, EconomySettings economy) : ControllerBase
 {
     private const int HintRemoves = 2;
     private const int CorrectInRowToLearn = 3;
@@ -115,37 +115,8 @@ public class WordsController(FabulaDbContext db, WordDictionary dictionary, Wall
         {
             var direction = random.Next(2) == 0 ? QuizDirection.EnglishToUkrainian : QuizDirection.UkrainianToEnglish;
             var toUkrainian = direction == QuizDirection.EnglishToUkrainian;
-            var correct = toUkrainian ? word.Translation : word.SurfaceForm;
-            var pool = words.Where(w => w.Id != word.Id).Select(w => toUkrainian ? w.Translation : w.SurfaceForm).ToList();
-            var options = new List<string> { correct };
-            foreach (var candidate in pool.OrderBy(_ => random.Next()))
-            {
-                if (options.Count == OptionCount)
-                {
-                    break;
-                }
-
-                if (!options.Contains(candidate, StringComparer.OrdinalIgnoreCase))
-                {
-                    options.Add(candidate);
-                }
-            }
-
-            for (var attempt = 0; options.Count < OptionCount && attempt < 50; attempt++)
-            {
-                var entry = dictionary.RandomEntry(random);
-                if (entry is null)
-                {
-                    break;
-                }
-
-                var candidate = toUkrainian ? entry.Value.Translation : entry.Value.Word;
-                if (!options.Contains(candidate, StringComparer.OrdinalIgnoreCase))
-                {
-                    options.Add(candidate);
-                }
-            }
-
+            var others = words.Where(w => w.Id != word.Id).Select(w => new QuizPair(w.SurfaceForm, w.Translation)).ToList();
+            var options = distractors.Options(new QuizPair(word.SurfaceForm, word.Translation), others, toUkrainian, OptionCount, random);
             return new QuizQuestionDto(word.Id, direction, toUkrainian ? word.SurfaceForm : word.Translation, options.OrderBy(_ => random.Next()).ToList());
         }).ToList();
         return Ok(questions);

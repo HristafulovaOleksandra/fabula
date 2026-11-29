@@ -357,6 +357,7 @@ export interface AnalyzedWord {
   aboveTarget: boolean
   rare: boolean
   simpler: string[]
+  phrase?: boolean
 }
 
 export interface AnalyzedSentence {

@@ -246,8 +246,11 @@ export function AnalyzedLine({
               <li key={`${word.start}-${index}`} className={styles.wordCard}>
                 <span className={styles.wordCardHead}>
                   <b>{word.text}</b>
-                  <span className={styles.wordLevel} title={word.rare ? 'Рідкісне слово, якого немає в словнику CEFR-J' : 'Рівень слова за CEFR-J'}>
-                    {word.rare ? 'рідкісне' : word.level}
+                  <span
+                    className={styles.wordLevel}
+                    title={word.rare ? 'Рідкісне слово, якого немає в словнику CEFR-J' : word.phrase ? 'Рівень словосполучення за CEFR-J' : 'Рівень слова за CEFR-J'}
+                  >
+                    {word.rare ? 'рідкісне' : word.phrase ? `вираз · ${word.level}` : word.level}
                   </span>
                 </span>
                 {word.simpler.length > 0 ? (

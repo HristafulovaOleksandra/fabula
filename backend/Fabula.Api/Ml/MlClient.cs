@@ -3,7 +3,7 @@ using Fabula.Api.Entities;
 
 namespace Fabula.Api.Ml;
 
-public record MlWord(string Text, int Start, int End, string Lemma, string? Level, bool AboveTarget, bool Rare, IReadOnlyList<string> Simpler);
+public record MlWord(string Text, int Start, int End, string Lemma, string? Level, bool AboveTarget, bool Rare, IReadOnlyList<string> Simpler, bool Phrase = false);
 
 public record MlSentence(int Start, int End, string Level, double Score);
 
