@@ -41,3 +41,15 @@
   gap: 8px;
   padding: 24px 0;
 }
+
+.cell {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 8px;
+  align-items: start;
+}
+
+.cell > a {
+  align-self: stretch;
+}

@@ -20,6 +20,7 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
     public DbSet<UserRule> UserRules => Set<UserRule>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<WordAnswer> WordAnswers => Set<WordAnswer>();
+    public DbSet<StoryPromotion> StoryPromotions => Set<StoryPromotion>();
     public DbSet<GameSession> GameSessions => Set<GameSession>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<StoryRating> StoryRatings => Set<StoryRating>();
@@ -126,6 +127,11 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
             answer.HasIndex(a => new { a.UserId, a.AnsweredAt });
             answer.Property(a => a.Lemma).HasMaxLength(100);
             answer.HasOne<UserWord>().WithMany().HasForeignKey(a => a.UserWordId).OnDelete(DeleteBehavior.SetNull);
+        });
+        model.Entity<StoryPromotion>(promotion =>
+        {
+            promotion.HasIndex(p => p.EndsAt);
+            promotion.HasOne(p => p.Story).WithMany().HasForeignKey(p => p.StoryId).OnDelete(DeleteBehavior.Cascade);
         });
         model.Entity<Notification>(notification =>
         {

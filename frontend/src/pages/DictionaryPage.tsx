@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
-import type { QuizAnswer, QuizQuestion, UserRule, UserWord } from '../api/types'
-import { Mascot } from '../components/Brand'
+import type { QuizAnswer, QuizHint, QuizQuestion, Reward, UserRule, UserWord } from '../api/types'
+import { notifyWalletChanged, REASON_LABELS } from '../api/wallet'
+import { useAuth } from '../auth/useAuth'
+import { Crystals, Mascot } from '../components/Brand'
 import styles from './DictionaryPage.module.css'
 
 const LEARN_STREAK = 3
@@ -35,11 +37,20 @@ function Quiz({ onDone }: { onDone: () => void }) {
   const [answer, setAnswer] = useState<{ chosen: string; result: QuizAnswer } | null>(null)
   const [score, setScore] = useState({ correct: 0, learned: [] as string[] })
   const [error, setError] = useState<string | null>(null)
+  const [removed, setRemoved] = useState<string[]>([])
+  const [hintPrice, setHintPrice] = useState<number | null>(null)
+  const [hintError, setHintError] = useState<string | null>(null)
+  const [rewards, setRewards] = useState<Reward[]>([])
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'Admin'
 
   useEffect(() => {
     api<QuizQuestion[]>('/words/quiz?count=10')
       .then(setQuestions)
       .catch(() => setError('Не вдалося підготувати тест.'))
+    api<{ quizHintPrice: number }>('/economy')
+      .then((economy) => setHintPrice(economy.quizHintPrice))
+      .catch(() => setHintPrice(null))
   }, [])
 
   if (error) return <p className="error-text">{error}</p>
@@ -66,6 +77,11 @@ function Quiz({ onDone }: { onDone: () => void }) {
           Правильно: {score.correct} з {questions.length}
         </h2>
         {score.learned.length > 0 && <p>Вивчено нові слова: {score.learned.join(', ')}</p>}
+        {rewards.map((reward, rewardIndex) => (
+          <p key={`${reward.reason}-${rewardIndex}`} className={styles.reward}>
+            {REASON_LABELS[reward.reason]}: +<Crystals amount={reward.amount} />
+          </p>
+        ))}
         <button type="button" className="btn" onClick={onDone}>
           До словника
         </button>
@@ -84,12 +100,30 @@ function Quiz({ onDone }: { onDone: () => void }) {
         body: { direction: question.direction, answer: option },
       })
       setAnswer({ chosen: option, result })
+      if (result.rewards.length > 0) {
+        setRewards((value) => [...value, ...result.rewards])
+        notifyWalletChanged()
+      }
       setScore((value) => ({
         correct: value.correct + (result.correct ? 1 : 0),
         learned: result.learned && result.correct && result.correctInRow === LEARN_STREAK ? [...value.learned, toUkrainian ? question.prompt : result.correctAnswer] : value.learned,
       }))
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Не вдалося зберегти відповідь.')
+    }
+  }
+
+  const takeHint = async () => {
+    setHintError(null)
+    try {
+      const hint = await api<QuizHint>(`/words/${question.wordId}/hint`, {
+        method: 'POST',
+        body: { direction: question.direction, options: question.options },
+      })
+      setRemoved(hint.removed)
+      notifyWalletChanged()
+    } catch (caught) {
+      setHintError(caught instanceof ApiError ? caught.message : 'Підказка зараз недоступна.')
     }
   }
 
@@ -112,11 +146,30 @@ function Quiz({ onDone }: { onDone: () => void }) {
       <h2 className={styles.prompt}>{question.prompt}</h2>
       <div className={styles.options}>
         {question.options.map((option) => (
-          <button key={option} type="button" className={optionClass(option)} disabled={answer !== null} onClick={() => choose(option)}>
+          <button
+            key={option}
+            type="button"
+            className={`${optionClass(option)} ${removed.includes(option) ? styles.optionRemoved : ''}`}
+            disabled={answer !== null || removed.includes(option)}
+            onClick={() => choose(option)}
+          >
             {option}
           </button>
         ))}
       </div>
+      {!answer && removed.length === 0 && hintPrice !== null && question.options.length > 2 && (
+        <div className={styles.hintRow}>
+          <button type="button" className="btn btn-ghost" onClick={takeHint}>
+            Підказка: прибрати 2 варіанти{!isAdmin && <> · <Crystals amount={hintPrice} /></>}
+          </button>
+          {hintError && <span className="error-text">{hintError}</span>}
+        </div>
+      )}
+      {answer?.result.rewards.map((reward, rewardIndex) => (
+        <p key={`${reward.reason}-${rewardIndex}`} className={styles.reward}>
+          {REASON_LABELS[reward.reason]}: +<Crystals amount={reward.amount} />
+        </p>
+      ))}
       {answer && (
         <div className={styles.feedback}>
           <b className={answer.result.correct ? styles.right : styles.wrong}>
@@ -131,6 +184,8 @@ function Quiz({ onDone }: { onDone: () => void }) {
             className="btn"
             onClick={() => {
               setAnswer(null)
+              setRemoved([])
+              setHintError(null)
               setIndex(index + 1)
             }}
           >

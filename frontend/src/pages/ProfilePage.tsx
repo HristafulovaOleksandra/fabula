@@ -680,10 +680,11 @@ function WalletSection() {
               <span>
                 {REASON_LABELS[item.reason]}
                 {item.storyTitle && <small> · {item.storyTitle}</small>}
+                {item.amount === 0 && <small> · денний ліміт вичерпано</small>}
               </span>
               <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString('uk-UA')}</time>
-              <b className={item.amount > 0 ? styles.plus : styles.minus}>
-                {item.amount > 0 ? '+' : '−'}
+              <b className={item.amount >= 0 ? styles.plus : styles.minus}>
+                {item.amount >= 0 ? '+' : '−'}
                 {Math.abs(item.amount)}
               </b>
             </li>

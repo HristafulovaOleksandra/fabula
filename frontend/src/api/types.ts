@@ -198,6 +198,11 @@ export type TransactionReason =
   | 'StreakFreeze'
   | 'WelcomeBonus'
   | 'AdminAdjustment'
+  | 'WeeklyGoal'
+  | 'QuizHint'
+  | 'StorySale'
+  | 'NewReader'
+  | 'Promotion'
 
 export interface Reward {
   reason: TransactionReason
@@ -225,6 +230,42 @@ export interface Wallet {
   streak: StreakInfo
   dailyGoalReward: number
   week: StreakDay[]
+  weeklyGoal: WeeklyGoal
+  dailyGoalQuizAnswers: number
+  quizAnswersToday: number
+}
+
+export interface WeeklyGoal {
+  done: number
+  target: number
+  reward: number
+  rewarded: boolean
+}
+
+export interface QuizHint {
+  removed: string[]
+  price: number
+  balance: number
+}
+
+export interface MyPromotions {
+  price: number
+  days: number
+  freeSlots: number
+  nextSlotAt: string | null
+  balance: number
+  active: { storyId: string; endsAt: string }[]
+}
+
+export interface PromotionStatus {
+  active: boolean
+  endsAt: string | null
+  price: number
+  days: number
+  freeSlots: number
+  nextSlotAt: string | null
+  balance: number
+  blocker: string | null
 }
 
 export interface RecentStory {
@@ -473,6 +514,8 @@ export interface QuizAnswer {
   correctAnswer: string
   correctInRow: number
   learned: boolean
+  rewards: Reward[]
+  balance: number | null
 }
 
 export type ModerationKind = 'mild' | 'strong' | 'sexual' | 'hate'

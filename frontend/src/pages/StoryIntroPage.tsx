@@ -6,6 +6,7 @@ import { notifyWalletChanged, pluralUk } from '../api/wallet'
 import { useAuth } from '../auth/useAuth'
 import { formatDue } from '../components/assignmentFormat'
 import { AssignDialog } from '../components/Assignments'
+import { PromoteBox } from '../components/Promotion'
 import { Crystals, Mascot } from '../components/Brand'
 import { RateStory, RatingBadge } from '../components/StarRating'
 import { AGE_LABELS } from '../components/ageRating'
@@ -160,6 +161,7 @@ export function StoryIntroPage() {
             Призначити учневі
           </button>
         )}
+        {user && story.authorUsername === user.username && story.status === 'Published' && <PromoteBox storyId={story.id} />}
         {assigning && <AssignDialog story={story} onClose={() => setAssigning(false)} />}
         {access?.canRate && (
           <RateStory

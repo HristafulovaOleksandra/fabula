@@ -13,6 +13,55 @@ public class WalletService(FabulaDbContext db, EconomySettings economy)
 
     public DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone));
 
+    public DateOnly WeekStart() => Monday(Today());
+
+    public static DateOnly Monday(DateOnly day) => day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+
+    public DateTime StartUtc(DateOnly day) =>
+        TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified), zone);
+
+    public async Task<int> StoryRewardLeftTodayAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var since = StartUtc(Today());
+        var earned = await db.Transactions
+            .Where(t => t.UserId == userId && t.Reason == TransactionReason.StoryCompleted && t.CreatedAt >= since)
+            .SumAsync(t => t.Amount, cancellationToken);
+        return Math.Max(0, economy.DailyStoryRewardCap - earned);
+    }
+
+    public async Task<WeeklyGoalDto> WeeklyGoalAsync(Guid userId, Guid? justCompletedStoryId, CancellationToken cancellationToken)
+    {
+        var since = StartUtc(WeekStart());
+        var stories = await db.GameSessions
+            .Where(g => g.UserId == userId && g.Completed && g.FinishedAt >= since
+                        && db.Stories.Any(s => s.Id == g.StoryId && s.Status == StoryStatus.Published && s.AuthorId != userId))
+            .Select(g => g.StoryId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        if (justCompletedStoryId is Guid storyId && !stories.Contains(storyId))
+        {
+            stories.Add(storyId);
+        }
+
+        var rewarded = await db.Transactions.AnyAsync(
+            t => t.UserId == userId && t.Reason == TransactionReason.WeeklyGoal && t.CreatedAt >= since, cancellationToken);
+        return new WeeklyGoalDto(Math.Min(stories.Count, economy.WeeklyGoalStories), economy.WeeklyGoalStories, economy.WeeklyGoalReward, rewarded);
+    }
+
+    public async Task<List<Reward>> CheckWeeklyGoalAsync(User user, Guid storyId, CancellationToken cancellationToken)
+    {
+        var goal = await WeeklyGoalAsync(user.Id, storyId, cancellationToken);
+        return goal.Rewarded || goal.Done < goal.Target
+            ? []
+            : [Add(user, economy.WeeklyGoalReward, TransactionReason.WeeklyGoal)];
+    }
+
+    public async Task<int> QuizAnswersTodayAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var since = StartUtc(Today());
+        return await db.WordAnswers.CountAsync(a => a.UserId == userId && a.AnsweredAt >= since, cancellationToken);
+    }
+
     public Reward Add(User user, int amount, TransactionReason reason, Guid? storyId = null, Guid? choiceId = null)
     {
         user.CrystalBalance += amount;
@@ -110,7 +159,8 @@ public class WalletService(FabulaDbContext db, EconomySettings economy)
         economy.StreakFreezePrice);
 
     public async Task<WalletDto> DescribeAsync(User user, Streak streak, CancellationToken cancellationToken) =>
-        new(user.CrystalBalance, DescribeStreak(streak), economy.DailyGoalReward, await WeekAsync(user.Id, cancellationToken));
+        new(user.CrystalBalance, DescribeStreak(streak), economy.DailyGoalReward, await WeekAsync(user.Id, cancellationToken),
+            await WeeklyGoalAsync(user.Id, null, cancellationToken), economy.DailyGoalQuizAnswers, await QuizAnswersTodayAsync(user.Id, cancellationToken));
 
     public async Task<IReadOnlyList<StreakDayDto>> WeekAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -140,7 +190,7 @@ public class WalletService(FabulaDbContext db, EconomySettings economy)
     public List<Reward> Rescue(User user, Streak streak)
     {
         var today = Today();
-        var before = streak.CurrentDays;
+        var before = Math.Max(streak.CurrentDays, streak.RescuableDays);
         Add(user, -economy.StreakFreezePrice, TransactionReason.StreakFreeze);
         streak.CurrentDays = streak.RescuableDays + streak.CurrentDays;
         if (streak.LastActiveDate != today)

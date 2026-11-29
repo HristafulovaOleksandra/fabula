@@ -46,7 +46,12 @@ public enum TransactionReason
     PaidStory,
     StreakFreeze,
     WelcomeBonus,
-    AdminAdjustment
+    AdminAdjustment,
+    WeeklyGoal,
+    QuizHint,
+    StorySale,
+    NewReader,
+    Promotion
 }
 
 public enum ModerationTarget

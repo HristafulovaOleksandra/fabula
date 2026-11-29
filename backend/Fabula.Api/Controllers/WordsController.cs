@@ -2,6 +2,7 @@ using Fabula.Api.Auth;
 using Fabula.Api.Contracts;
 using Fabula.Api.Data;
 using Fabula.Api.Dictionary;
+using Fabula.Api.Economy;
 using Fabula.Api.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,8 +13,9 @@ namespace Fabula.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/words")]
-public class WordsController(FabulaDbContext db, WordDictionary dictionary) : ControllerBase
+public class WordsController(FabulaDbContext db, WordDictionary dictionary, WalletService wallet, EconomySettings economy) : ControllerBase
 {
+    private const int HintRemoves = 2;
     private const int CorrectInRowToLearn = 3;
     private const int MaxQuizSize = 20;
     private const int OptionCount = 4;
@@ -176,9 +178,51 @@ public class WordsController(FabulaDbContext db, WordDictionary dictionary) : Co
             word.MarkedKnown = false;
         }
 
+        var answeredBefore = await wallet.QuizAnswersTodayAsync(word.UserId, cancellationToken);
         db.WordAnswers.Add(new WordAnswer { UserId = word.UserId, UserWordId = word.Id, Lemma = word.Lemma, Correct = correct, AnsweredAt = now });
+        var rewards = new List<Reward>();
+        int? balance = null;
+        if (!User.IsAdmin() && answeredBefore + 1 >= economy.DailyGoalQuizAnswers)
+        {
+            var user = await db.Users.SingleAsync(u => u.Id == word.UserId, cancellationToken);
+            var streak = await wallet.LoadStreakAsync(user.Id, cancellationToken);
+            rewards.AddRange(wallet.RecordActivity(user, streak));
+            balance = user.CrystalBalance;
+        }
+
         await db.SaveChangesAsync(cancellationToken);
-        return Ok(new QuizAnswerDto(correct, expected, word.CorrectInRow, word.LearnedAt is not null));
+        return Ok(new QuizAnswerDto(correct, expected, word.CorrectInRow, word.LearnedAt is not null, rewards, balance));
+    }
+
+    [HttpPost("{id:guid}/hint")]
+    public async Task<ActionResult<QuizHintDto>> Hint(Guid id, QuizHintRequest request, CancellationToken cancellationToken)
+    {
+        var word = await FindAsync(id, cancellationToken);
+        if (word is null)
+        {
+            return NotFound();
+        }
+
+        var expected = request.Direction == QuizDirection.EnglishToUkrainian ? word.Translation : word.SurfaceForm;
+        var wrong = request.Options
+            .Where(option => !string.Equals(option.Trim(), expected.Trim(), StringComparison.OrdinalIgnoreCase))
+            .Distinct()
+            .ToList();
+        if (wrong.Count < HintRemoves || wrong.Count == request.Options.Count)
+        {
+            return ValidationProblem("Підказка недоступна для цього питання.");
+        }
+
+        var user = await db.Users.SingleAsync(u => u.Id == word.UserId, cancellationToken);
+        var price = User.IsAdmin() ? 0 : economy.QuizHintPrice;
+        if (price > 0 && !wallet.TrySpend(user, price, TransactionReason.QuizHint))
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: WalletService.NotEnough(price, user.CrystalBalance));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        var removed = wrong.OrderBy(_ => Random.Shared.Next()).Take(HintRemoves).ToList();
+        return Ok(new QuizHintDto(removed, price, user.CrystalBalance));
     }
 
     private Task<UserWord?> FindAsync(Guid id, CancellationToken cancellationToken)

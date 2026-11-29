@@ -11,8 +11,9 @@ public class EconomyTests
         10, 30, 50, 150,
         new Dictionary<CefrLevel, int> { [CefrLevel.A1] = 10, [CefrLevel.A2] = 12, [CefrLevel.B1] = 15, [CefrLevel.B2] = 18, [CefrLevel.C] = 20 },
         5,
-        new Dictionary<int, int> { [7] = 30, [30] = 150, [100] = 500 },
-        20, 50, "Europe/Kyiv");
+        new Dictionary<int, int> { [3] = 10, [7] = 30, [14] = 40, [30] = 150, [100] = 500 },
+        20, 50, "Europe/Kyiv",
+        40, 5, 3, 15, 5, 70, 1, 50, 7, 4);
 
     private static (WalletService Wallet, FabulaDbContext Db) CreateWallet()
     {

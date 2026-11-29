@@ -36,6 +36,11 @@ export const REASON_LABELS: Record<TransactionReason, string> = {
   StreakFreeze: 'Відновлення серії',
   WelcomeBonus: 'Вітальний бонус',
   AdminAdjustment: 'Зміна адміністратором',
+  WeeklyGoal: 'Тижнева ціль',
+  QuizHint: 'Підказка в тесті',
+  StorySale: 'Продаж історії',
+  NewReader: 'Новий читач',
+  Promotion: 'Просування історії',
 }
 
 export function pluralUk(count: number, one: string, few: string, many: string) {

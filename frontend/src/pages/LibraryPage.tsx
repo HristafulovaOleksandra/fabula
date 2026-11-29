@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PromotedSection } from '../components/Promotion'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { CefrLevel, ForYou, PublicUser, StorySummary, Tag } from '../api/types'
@@ -185,6 +186,8 @@ export function LibraryPage() {
           </button>
         ))}
       </div>
+
+      {!filtered && <PromotedSection />}
 
       {user && !filtered && <ForYouSection />}
 

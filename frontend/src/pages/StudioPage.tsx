@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { DEFAULT_STORY_TITLE, errorText, studio } from '../api/studio'
 import type { StorySummary } from '../api/types'
 import { Mascot } from '../components/Brand'
+import { StudioPromoteRow, useMyPromotions } from '../components/Promotion'
 import { StoryCard, StoryGrid } from '../components/StoryCard'
 import { isPrivatePublished, storyStatusLabel } from '../components/storyStatus'
 import styles from './StudioPage.module.css'
@@ -12,6 +13,7 @@ export function StudioPage() {
   const [stories, setStories] = useState<StorySummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const { promotions, reload: reloadPromotions } = useMyPromotions()
 
   useEffect(() => {
     studio.myStories().then(setStories).catch((caught) => setError(errorText(caught)))
@@ -45,15 +47,17 @@ export function StudioPage() {
       )}
       <StoryGrid>
         {stories?.map((story) => (
-          <StoryCard
-            key={story.id}
-            story={story}
-            to={`/studio/stories/${story.id}`}
-            badge={
-              <span className={`${styles.status} ${isPrivatePublished(story) ? styles.Private : styles[story.status]}`}>{storyStatusLabel(story)}</span>
-            }
-            footer={`оновлено ${new Date(story.updatedAt).toLocaleDateString('uk-UA')}`}
-          />
+          <div key={story.id} className={styles.cell}>
+            <StoryCard
+              story={story}
+              to={`/studio/stories/${story.id}`}
+              badge={
+                <span className={`${styles.status} ${isPrivatePublished(story) ? styles.Private : styles[story.status]}`}>{storyStatusLabel(story)}</span>
+              }
+              footer={`оновлено ${new Date(story.updatedAt).toLocaleDateString('uk-UA')}`}
+            />
+            {promotions && <StudioPromoteRow story={story} promotions={promotions} onChanged={reloadPromotions} />}
+          </div>
         ))}
       </StoryGrid>
     </div>

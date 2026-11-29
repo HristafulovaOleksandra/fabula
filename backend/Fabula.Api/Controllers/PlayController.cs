@@ -77,10 +77,19 @@ public class PlayController(FabulaDbContext db, WalletService wallet, EconomySet
             return NotFound();
         }
 
-        if (!await OwnsStoryAsync(story, user.Id, cancellationToken)
-            && !wallet.TrySpend(user, story.PriceCrystals, TransactionReason.PaidStory, story.Id))
+        if (!await OwnsStoryAsync(story, user.Id, cancellationToken))
         {
-            return Problem(statusCode: StatusCodes.Status409Conflict, detail: WalletService.NotEnough(story.PriceCrystals, user.CrystalBalance));
+            if (!wallet.TrySpend(user, story.PriceCrystals, TransactionReason.PaidStory, story.Id))
+            {
+                return Problem(statusCode: StatusCodes.Status409Conflict, detail: WalletService.NotEnough(story.PriceCrystals, user.CrystalBalance));
+            }
+
+            var share = economy.AuthorShare(story.PriceCrystals);
+            if (share > 0)
+            {
+                var author = await db.Users.SingleAsync(u => u.Id == story.AuthorId, cancellationToken);
+                wallet.Add(author, share, TransactionReason.StorySale, story.Id);
+            }
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -196,13 +205,19 @@ public class PlayController(FabulaDbContext db, WalletService wallet, EconomySet
             {
                 var firstTime = !await db.Transactions.AnyAsync(
                     t => t.UserId == user.Id && t.StoryId == story.Id && t.Reason == TransactionReason.StoryCompleted, cancellationToken);
-                var storyReward = economy.StoryReward(story.Level);
-                if (firstTime && storyReward > 0)
+                if (firstTime)
                 {
-                    rewards.Add(wallet.Add(user, storyReward, TransactionReason.StoryCompleted, story.Id));
+                    var left = await wallet.StoryRewardLeftTodayAsync(user.Id, cancellationToken);
+                    rewards.Add(wallet.Add(user, Math.Min(economy.StoryReward(story.Level), left), TransactionReason.StoryCompleted, story.Id));
+                    if (economy.AuthorReaderReward > 0)
+                    {
+                        var author = await db.Users.SingleAsync(u => u.Id == story.AuthorId, cancellationToken);
+                        wallet.Add(author, economy.AuthorReaderReward, TransactionReason.NewReader, story.Id);
+                    }
                 }
 
                 rewards.AddRange(wallet.RecordActivity(user, streak));
+                rewards.AddRange(await wallet.CheckWeeklyGoalAsync(user, story.Id, cancellationToken));
                 session.CrystalsEarned = rewards.Sum(r => r.Amount);
             }
 
@@ -329,7 +344,7 @@ public class PlayController(FabulaDbContext db, WalletService wallet, EconomySet
             await OwnsStoryAsync(story, user.Id, cancellationToken),
             free,
             completed,
-            free || completed ? 0 : economy.StoryReward(story.Level),
+            free || completed ? 0 : Math.Min(economy.StoryReward(story.Level), await wallet.StoryRewardLeftTodayAsync(user.Id, cancellationToken)),
             user.CrystalBalance,
             await CanRateAsync(story, user.Id, cancellationToken),
             await MyRatingAsync(story.Id, user.Id, cancellationToken),

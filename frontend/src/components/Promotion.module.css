@@ -1,0 +1,53 @@
+.promoted {
+  margin-bottom: 32px;
+}
+
+.promoted h2 {
+  margin: 0 0 14px;
+}
+
+.box {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: var(--line) dashed var(--color-primary);
+  border-radius: var(--radius-sm);
+}
+
+.box span {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.blocker {
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+}
+
+.row {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.rowButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 14px;
+}
+
+.rowActive {
+  justify-self: start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #d7ecdd;
+  color: var(--color-success);
+  font-size: 0.85rem;
+  font-weight: 800;
+}

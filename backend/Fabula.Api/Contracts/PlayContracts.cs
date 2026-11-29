@@ -63,6 +63,6 @@ public record QuizQuestionDto(Guid WordId, QuizDirection Direction, string Promp
 
 public record QuizAnswerRequest(QuizDirection Direction, [Required, MaxLength(200)] string Answer);
 
-public record QuizAnswerDto(bool Correct, string CorrectAnswer, int CorrectInRow, bool Learned);
+public record QuizAnswerDto(bool Correct, string CorrectAnswer, int CorrectInRow, bool Learned, IReadOnlyList<Fabula.Api.Economy.Reward> Rewards, int? Balance);
 
 public record WordKnownRequest(bool Known);

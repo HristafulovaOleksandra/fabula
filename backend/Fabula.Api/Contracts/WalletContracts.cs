@@ -16,7 +16,26 @@ public enum StreakDayState
 
 public record StreakDayDto(DateOnly Date, StreakDayState State, bool IsToday);
 
-public record WalletDto(int Balance, StreakDto Streak, int DailyGoalReward, IReadOnlyList<StreakDayDto> Week);
+public record WeeklyGoalDto(int Done, int Target, int Reward, bool Rewarded);
+
+public record WalletDto(
+    int Balance,
+    StreakDto Streak,
+    int DailyGoalReward,
+    IReadOnlyList<StreakDayDto> Week,
+    WeeklyGoalDto WeeklyGoal,
+    int DailyGoalQuizAnswers,
+    int QuizAnswersToday);
+
+public record QuizHintRequest(QuizDirection Direction, [System.ComponentModel.DataAnnotations.Required] IReadOnlyList<string> Options);
+
+public record QuizHintDto(IReadOnlyList<string> Removed, int Price, int Balance);
+
+public record ActivePromotionDto(Guid StoryId, DateTime EndsAt);
+
+public record MyPromotionsDto(int Price, int Days, int FreeSlots, DateTime? NextSlotAt, int Balance, IReadOnlyList<ActivePromotionDto> Active);
+
+public record PromotionStatusDto(bool Active, DateTime? EndsAt, int Price, int Days, int FreeSlots, DateTime? NextSlotAt, int Balance, string? Blocker);
 
 public record RecentStoryDto(StorySummaryDto Story, DateTime LastPlayedAt, bool Completed);
 

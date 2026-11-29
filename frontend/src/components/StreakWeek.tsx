@@ -1,5 +1,5 @@
-import type { StreakDayState, Wallet } from '../api/types'
-import { daysLabel } from '../api/wallet'
+import type { StreakDayState, Wallet, WeeklyGoal } from '../api/types'
+import { daysLabel, pluralUk } from '../api/wallet'
 import { Crystals, StreakFlame } from './Brand'
 import styles from './StreakWeek.module.css'
 
@@ -11,6 +11,28 @@ const DAY_TITLES: Record<StreakDayState, string> = {
   Missed: 'Пропущено',
   Today: 'Сьогодні',
   Future: 'Ще попереду',
+}
+
+function WeeklyGoalBar({ goal }: { goal: WeeklyGoal }) {
+  const done = goal.rewarded || goal.done >= goal.target
+  return (
+    <div className={styles.weekly}>
+      <div className={styles.weeklyHead}>
+        <span>
+          Тижнева ціль: {goal.target} {pluralUk(goal.target, 'різна історія', 'різні історії', 'різних історій')}
+        </span>
+        <span className={styles.reward}>
+          {done ? 'виконано ' : ''}+<Crystals amount={goal.reward} />
+        </span>
+      </div>
+      <div className={styles.weeklyTrack} role="progressbar" aria-valuemin={0} aria-valuemax={goal.target} aria-valuenow={goal.done}>
+        <span style={{ width: `${(Math.min(goal.done, goal.target) / goal.target) * 100}%` }} />
+      </div>
+      <span className={styles.weeklyCount}>
+        {Math.min(goal.done, goal.target)} / {goal.target} цього тижня
+      </span>
+    </div>
+  )
 }
 
 export function StreakWeek({ wallet }: { wallet: Wallet }) {
@@ -41,13 +63,20 @@ export function StreakWeek({ wallet }: { wallet: Wallet }) {
           'Сьогоднішню ціль виконано — вогник горить.'
         ) : (
           <>
-            Пройди одну історію сьогодні, щоб вогник загорівся{' '}
+            Пройди історію або дай {wallet.dailyGoalQuizAnswers} відповідей у тесті словника, щоб вогник загорівся{' '}
             <span className={styles.reward}>
               +<Crystals amount={wallet.dailyGoalReward} />
             </span>
+            {wallet.quizAnswersToday > 0 && (
+              <span className={styles.progress}>
+                {' '}
+                (тест: {wallet.quizAnswersToday} / {wallet.dailyGoalQuizAnswers})
+              </span>
+            )}
           </>
         )}
       </p>
+      <WeeklyGoalBar goal={wallet.weeklyGoal} />
       {streak.longest > 0 && <p className={styles.longest}>Найдовша серія: {daysLabel(streak.longest)}</p>}
     </div>
   )

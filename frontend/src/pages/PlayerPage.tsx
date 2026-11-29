@@ -343,7 +343,10 @@ export function PlayerPage() {
             <ul>
               {summary.rewards.map((reward, index) => (
                 <li key={`${reward.reason}-${index}`}>
-                  <span>{REASON_LABELS[reward.reason]}</span>
+                  <span>
+                    {REASON_LABELS[reward.reason]}
+                    {reward.amount === 0 && reward.reason === 'StoryCompleted' && ' — денний ліміт нагород за історії вичерпано'}
+                  </span>
                   <b>
                     +<Crystals amount={reward.amount} />
                   </b>
