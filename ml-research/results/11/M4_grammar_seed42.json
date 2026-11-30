@@ -1,0 +1,101 @@
+{
+  "name": "M4_grammar",
+  "seed": 42,
+  "features": [
+    "chars_per_word",
+    "n_syllables",
+    "share_a1",
+    "share_a2",
+    "share_b1",
+    "share_c",
+    "share_oov",
+    "max_word_level",
+    "mean_word_level",
+    "mean_zipf",
+    "min_zipf",
+    "type_token_ratio",
+    "lexical_density",
+    "tree_depth",
+    "n_finite_verbs",
+    "has_past",
+    "has_present",
+    "has_progressive",
+    "n_modals",
+    "n_contractions",
+    "is_question",
+    "has_vocative",
+    "share_personal_pronouns",
+    "g_present_simple",
+    "g_present_continuous",
+    "g_past_simple",
+    "g_past_continuous",
+    "g_present_perfect",
+    "g_past_perfect",
+    "g_future_will",
+    "g_going_to",
+    "g_modal_verbs",
+    "g_passive",
+    "g_conditionals",
+    "g_comparison",
+    "g_relative_clauses",
+    "g_imperative",
+    "g_questions",
+    "g_there_is"
+  ],
+  "minutes": 1.05,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0045677230924035,
+      "val_macro_f1": 0.5355507630309899
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.668254196473579,
+      "val_macro_f1": 0.6168678234456022
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5025793877338485,
+      "val_macro_f1": 0.6373237533008589
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3780486244911536,
+      "val_macro_f1": 0.6432821419576922
+    }
+  ],
+  "validation": {
+    "macro_f1": 0.6432821419576922,
+    "accuracy": 0.6826666666666666,
+    "adjacent_accuracy": 0.9906666666666667,
+    "qwk": 0.8170150132469827,
+    "f1_A1": 0.5,
+    "f1_A2": 0.5910290237467019,
+    "f1_B1": 0.672636815920398,
+    "f1_B2": 0.6793206793206793,
+    "f1_C": 0.7734241908006815
+  },
+  "test": {
+    "macro_f1": 0.6333278944494317,
+    "accuracy": 0.6855429713524317,
+    "adjacent_accuracy": 0.9966688874083944,
+    "qwk": 0.8249139224649492,
+    "f1_A1": 0.4166666666666667,
+    "f1_A2": 0.6492146596858639,
+    "f1_B1": 0.6917740336967294,
+    "f1_B2": 0.6686332350049164,
+    "f1_C": 0.7403508771929824
+  },
+  "dialog": {
+    "macro_f1": 0.21782454320790962,
+    "accuracy": 0.38333333333333336,
+    "adjacent_accuracy": 0.92,
+    "qwk": 0.5004591368227732,
+    "f1_A1": 0.0,
+    "f1_A2": 0.5311203319502075,
+    "f1_B1": 0.45410628019323673,
+    "f1_B2": 0.1038961038961039,
+    "f1_C": 0.0
+  }
+}

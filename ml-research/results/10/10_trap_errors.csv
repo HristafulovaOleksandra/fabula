@@ -1,0 +1,29 @@
+trap,text,label,G0,G1,G2
+if_whether,I asked if he was ready.,0,,помилка,
+if_whether,She wondered if the shop was open.,0,,помилка,
+if_whether,Can you check if the door is locked?,0,помилка,помилка,помилка
+if_whether,He asked me if I could help.,0,,помилка,помилка
+if_whether,I'm not sure if this is the right way.,0,,помилка,
+if_whether,Nobody knows if the story is true.,0,,помилка,
+going_to_motion,I'm going to the shop.,0,,помилка,
+going_to_motion,We're going to the cinema tonight.,0,,помилка,
+going_to_motion,They are going to the beach.,0,,помилка,
+going_to_motion,Are you going to the party?,0,,помилка,
+going_to_motion,He was going to work when I saw him.,0,помилка,помилка,помилка
+going_to_motion,I'm going to my grandma's house.,0,,помилка,
+imperative_subject,You never forget your umbrella.,0,,помилка,
+stative_passive,The shop is closed on Sundays.,0,помилка,помилка,помилка
+stative_passive,We were lost in the old town.,0,помилка,помилка,помилка
+stative_passive,"The vase is broken, so don't touch it.",0,помилка,помилка,
+have_got,I've got two sisters.,0,,помилка,помилка
+have_got,She has got a new bike.,0,помилка,помилка,помилка
+have_got,We've got a big garden.,0,помилка,помилка,помилка
+have_got,He has got a bad cold.,0,помилка,помилка,помилка
+have_got,They've got three cats.,0,,помилка,помилка
+have_got,I've got a meeting at five.,0,помилка,помилка,помилка
+have_got,Have you got a pen?,0,помилка,помилка,помилка
+what_clause,I don't know what we need.,0,,помилка,помилка
+what_clause,Tell me what you want.,0,,помилка,помилка
+what_clause,I can't remember who called me.,0,,помилка,
+what_clause,What he said was true.,0,,помилка,помилка
+what_clause,That is what I mean.,0,,помилка,помилка

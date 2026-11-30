@@ -1,0 +1,85 @@
+{
+  "name": "M4_final",
+  "seed": 43,
+  "features": [
+    "chars_per_word",
+    "n_syllables",
+    "share_a1",
+    "share_a2",
+    "share_b1",
+    "share_c",
+    "share_oov",
+    "max_word_level",
+    "mean_word_level",
+    "mean_zipf",
+    "min_zipf",
+    "type_token_ratio",
+    "lexical_density",
+    "tree_depth",
+    "n_finite_verbs",
+    "has_past",
+    "has_present",
+    "has_progressive",
+    "n_modals",
+    "n_contractions",
+    "is_question",
+    "has_vocative",
+    "share_personal_pronouns"
+  ],
+  "minutes": 1.07,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0156165513097475,
+      "val_macro_f1": 0.6287367440769769
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6712450512440945,
+      "val_macro_f1": 0.6519837990803644
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4926645293878644,
+      "val_macro_f1": 0.649874862584978
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3706131829377141,
+      "val_macro_f1": 0.648928002539285
+    }
+  ],
+  "validation": {
+    "macro_f1": 0.6519837990803644,
+    "accuracy": 0.6873333333333334,
+    "adjacent_accuracy": 0.994,
+    "qwk": 0.8231817306801087,
+    "f1_A1": 0.5185185185185185,
+    "f1_A2": 0.6133333333333333,
+    "f1_B1": 0.6818181818181818,
+    "f1_B2": 0.6786069651741293,
+    "f1_C": 0.7676419965576592
+  },
+  "test": {
+    "macro_f1": 0.6200507102255447,
+    "accuracy": 0.6728847435043305,
+    "adjacent_accuracy": 0.9960026648900733,
+    "qwk": 0.8160381981105612,
+    "f1_A1": 0.4,
+    "f1_A2": 0.6380697050938338,
+    "f1_B1": 0.6849852796859667,
+    "f1_B2": 0.6496062992125984,
+    "f1_C": 0.7275922671353251
+  },
+  "dialog": {
+    "macro_f1": 0.21664095658918786,
+    "accuracy": 0.39666666666666667,
+    "adjacent_accuracy": 0.9133333333333333,
+    "qwk": 0.4911792014856081,
+    "f1_A1": 0.0,
+    "f1_A2": 0.5491803278688525,
+    "f1_B1": 0.4784688995215311,
+    "f1_B2": 0.05555555555555555,
+    "f1_C": 0.0
+  }
+}

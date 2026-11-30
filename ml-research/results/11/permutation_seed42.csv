@@ -1,0 +1,19 @@
+seed,name,importance
+42,g_present_simple,0.0007001382530325007
+42,g_present_continuous,0.0
+42,g_past_simple,0.0006610143644337763
+42,g_past_continuous,0.0
+42,g_present_perfect,0.0005090270000143171
+42,g_past_perfect,0.0
+42,g_future_will,0.0
+42,g_going_to,0.0
+42,g_modal_verbs,-7.963037690061903e-05
+42,g_passive,0.0006284688961752938
+42,g_conditionals,7.957217544829476e-05
+42,g_comparison,3.2031047414449176e-07
+42,g_relative_clauses,0.0
+42,g_imperative,-3.7851192646876086e-07
+42,g_questions,-0.0001106133584108937
+42,g_there_is,0.00015914435089658951
+42,уся граматика,0.0007683041034449722
+42,23 ознаки M4-final,0.002632907962878961

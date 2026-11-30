@@ -1,0 +1,302 @@
+{
+  "seed": 42,
+  "synthetic_per_tag": 50,
+  "rows": 5828,
+  "sha256": "102e9659b1f52fd3b201741d857ffd0988bad6e01324f46598b8fcd8bd1cf62c",
+  "counts": [
+    {
+      "tag": "comparison",
+      "origin": "human",
+      "label": 1,
+      "n": 161
+    },
+    {
+      "tag": "comparison",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "conditionals",
+      "origin": "constructed",
+      "label": 0,
+      "n": 7
+    },
+    {
+      "tag": "conditionals",
+      "origin": "constructed",
+      "label": 1,
+      "n": 7
+    },
+    {
+      "tag": "conditionals",
+      "origin": "human",
+      "label": 1,
+      "n": 89
+    },
+    {
+      "tag": "conditionals",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "future_will",
+      "origin": "human",
+      "label": 1,
+      "n": 37
+    },
+    {
+      "tag": "future_will",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "going_to",
+      "origin": "constructed",
+      "label": 0,
+      "n": 7
+    },
+    {
+      "tag": "going_to",
+      "origin": "constructed",
+      "label": 1,
+      "n": 7
+    },
+    {
+      "tag": "going_to",
+      "origin": "human",
+      "label": 1,
+      "n": 39
+    },
+    {
+      "tag": "going_to",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "imperative",
+      "origin": "constructed",
+      "label": 0,
+      "n": 7
+    },
+    {
+      "tag": "imperative",
+      "origin": "constructed",
+      "label": 1,
+      "n": 7
+    },
+    {
+      "tag": "imperative",
+      "origin": "human",
+      "label": 0,
+      "n": 709
+    },
+    {
+      "tag": "imperative",
+      "origin": "human",
+      "label": 1,
+      "n": 54
+    },
+    {
+      "tag": "imperative",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "modal_verbs",
+      "origin": "human",
+      "label": 0,
+      "n": 617
+    },
+    {
+      "tag": "modal_verbs",
+      "origin": "human",
+      "label": 1,
+      "n": 485
+    },
+    {
+      "tag": "modal_verbs",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "passive",
+      "origin": "constructed",
+      "label": 0,
+      "n": 7
+    },
+    {
+      "tag": "passive",
+      "origin": "constructed",
+      "label": 1,
+      "n": 7
+    },
+    {
+      "tag": "passive",
+      "origin": "human",
+      "label": 0,
+      "n": 644
+    },
+    {
+      "tag": "passive",
+      "origin": "human",
+      "label": 1,
+      "n": 156
+    },
+    {
+      "tag": "passive",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "past_continuous",
+      "origin": "human",
+      "label": 1,
+      "n": 30
+    },
+    {
+      "tag": "past_continuous",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "past_perfect",
+      "origin": "human",
+      "label": 1,
+      "n": 55
+    },
+    {
+      "tag": "past_perfect",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "past_simple",
+      "origin": "human",
+      "label": 1,
+      "n": 74
+    },
+    {
+      "tag": "past_simple",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "present_continuous",
+      "origin": "human",
+      "label": 1,
+      "n": 36
+    },
+    {
+      "tag": "present_continuous",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "present_perfect",
+      "origin": "constructed",
+      "label": 0,
+      "n": 7
+    },
+    {
+      "tag": "present_perfect",
+      "origin": "constructed",
+      "label": 1,
+      "n": 7
+    },
+    {
+      "tag": "present_perfect",
+      "origin": "human",
+      "label": 1,
+      "n": 57
+    },
+    {
+      "tag": "present_perfect",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "present_simple",
+      "origin": "human",
+      "label": 1,
+      "n": 68
+    },
+    {
+      "tag": "present_simple",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "questions",
+      "origin": "human",
+      "label": 0,
+      "n": 683
+    },
+    {
+      "tag": "questions",
+      "origin": "human",
+      "label": 1,
+      "n": 149
+    },
+    {
+      "tag": "questions",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "relative_clauses",
+      "origin": "constructed",
+      "label": 0,
+      "n": 7
+    },
+    {
+      "tag": "relative_clauses",
+      "origin": "constructed",
+      "label": 1,
+      "n": 7
+    },
+    {
+      "tag": "relative_clauses",
+      "origin": "human",
+      "label": 0,
+      "n": 658
+    },
+    {
+      "tag": "relative_clauses",
+      "origin": "human",
+      "label": 1,
+      "n": 121
+    },
+    {
+      "tag": "relative_clauses",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    },
+    {
+      "tag": "there_is",
+      "origin": "human",
+      "label": 1,
+      "n": 22
+    },
+    {
+      "tag": "there_is",
+      "origin": "synthetic",
+      "label": 1,
+      "n": 50
+    }
+  ]
+}
