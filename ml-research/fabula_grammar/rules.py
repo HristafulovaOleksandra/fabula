@@ -166,7 +166,12 @@ def chain_tags(word: Word) -> set[str]:
         return tags
     following = chain[1] if len(chain) > 1 else None
     if following is not None and first.lemma == "have" and following.xpos == "VBN":
-        tags.add(f"{tense}_perfect")
+        if tense == "present" and following.lower == "got" and following is word:
+            tags.add("present_simple")
+            if has_to_infinitive(word):
+                tags.add("modal_verbs")
+        else:
+            tags.add(f"{tense}_perfect")
     elif following is not None and first.lemma == "be" and following.xpos == "VBG":
         if "going_to" not in tags:
             tags.add(f"{tense}_continuous")

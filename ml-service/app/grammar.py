@@ -23,7 +23,7 @@ class GrammarModel:
         self.tags: list[str] = checkpoint["tags"]
         self.thresholds: list[float] = checkpoint["thresholds"]
         self.max_length: int = checkpoint["max_length"]
-        self.name = f"G2-seed{checkpoint['seed']}"
+        self.name = f"G2v2-seed{checkpoint['seed']}"
         self.tokenizer = AutoTokenizer.from_pretrained(checkpoint["model_name"])
         self.model = GrammarTagger(checkpoint["model_name"], len(self.tags))
         self.model.load_state_dict({key: value.float() if value.is_floating_point() else value for key, value in checkpoint["state"].items()})

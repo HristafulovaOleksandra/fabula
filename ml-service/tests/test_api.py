@@ -187,7 +187,7 @@ def grammar_of(result):
 def test_grammar_info_lists_tags_and_base_rates(client):
     info = client.get("/grammar").json()
 
-    assert info["model"] == "G2-seed43"
+    assert info["model"] == "G2v2-seed43"
     assert len(info["tags"]) == 16
     assert set(info["baseRates"]) == set(info["tags"])
     assert all(0 <= value <= 1 for value in info["baseRates"].values())
