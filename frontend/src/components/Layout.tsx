@@ -13,7 +13,7 @@ export function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const isAdmin = user?.role === 'Admin'
-  const wallet = useWallet(user !== null && !isAdmin)
+  const wallet = useWallet(user !== null)
   const [rescueError, setRescueError] = useState<string | null>(null)
   const [rescueHidden, setRescueHidden] = useState(false)
 
@@ -27,7 +27,7 @@ export function Layout() {
     }
   }
 
-  const streak = wallet?.streak
+  const streak = isAdmin ? undefined : wallet?.streak
 
   return (
     <>
@@ -42,6 +42,11 @@ export function Layout() {
               {!isAdmin && <NavLink to="/words">Словник</NavLink>}
               {user.role !== 'Student' && <NavLink to="/studio">Мої історії</NavLink>}
               {isAdmin && <NavLink to="/admin">Адмін панель</NavLink>}
+              {wallet && isAdmin && (
+                <Link to="/profile#wallet" className={styles.wallet} title="Кристали">
+                  <Crystals amount={wallet.balance} size={22} />
+                </Link>
+              )}
               {wallet && streak && (
                 <Link to="/profile#wallet" className={styles.wallet} title="Кристали і щоденна серія">
                   <Crystals amount={wallet.balance} size={22} />

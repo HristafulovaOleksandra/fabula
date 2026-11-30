@@ -1626,3 +1626,11 @@
   min-width: 0;
   text-overflow: ellipsis;
 }
+
+.grammarPlaceMark {
+  background: none;
+  color: inherit;
+  text-decoration: underline solid var(--color-success);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { isRule } from '../../api/studio'
-import type { StoryDetail } from '../../api/types'
+import type { CefrLevel, StoryDetail } from '../../api/types'
 import { aboveTarget, aboveTitle, useCalibration } from './certainty'
 import { MAX_GRAMMAR_TAGS, MIN_GRAMMAR_LINES, grammarName, grammarUsage, useGrammarCatalog, type GrammarPlace } from './grammar'
-import { LEVEL_ORDER } from './lineAnalysis'
+import { LEVEL_ORDER, prefetchAnalyses, useLineAnalysis } from './lineAnalysis'
 import { ModerationSummary } from './ModerationSummary'
 import { storyIssues } from './storyIssues'
 import styles from './Editor.module.css'
@@ -106,21 +106,67 @@ function LevelSummary({ story, onOpenScene }: { story: StoryDetail; onOpenScene:
   )
 }
 
-function GrammarPlaces({ places, onOpenScene }: { places: GrammarPlace[]; onOpenScene: (sceneId: string) => void }) {
-  if (places.length === 0) return null
+function GrammarLineText({ text, code, level, narration }: { text: string; code: string; level: CefrLevel; narration: boolean }) {
+  const state = useLineAnalysis(text, level, narration)
+  const offset = text.length - text.trimStart().length
+  const spans =
+    state.status === 'ready'
+      ? (state.analysis.grammar ?? [])
+          .filter((hit) => hit.tag === code)
+          .flatMap((hit) => hit.spans.map((span) => ({ start: span.start + offset, end: span.end + offset })))
+          .sort((a, b) => a.start - b.start)
+      : []
+  const parts: { text: string; mark: boolean }[] = []
+  let cursor = 0
+  spans.forEach(({ start, end }) => {
+    if (start < cursor || end > text.length) return
+    if (start > cursor) parts.push({ text: text.slice(cursor, start), mark: false })
+    parts.push({ text: text.slice(start, end), mark: true })
+    cursor = end
+  })
+  if (cursor < text.length) parts.push({ text: text.slice(cursor), mark: false })
   return (
-    <details className={styles.grammarPlaces}>
+    <span className={styles.aboveText}>
+      {parts.map((part, index) =>
+        part.mark ? (
+          <mark key={index} className={styles.grammarPlaceMark}>
+            {part.text}
+          </mark>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </span>
+  )
+}
+
+function GrammarPlaces({ places, code, level, onOpenScene }: { places: GrammarPlace[]; code: string; level: CefrLevel; onOpenScene: (sceneId: string) => void }) {
+  const [open, setOpen] = useState(false)
+  if (places.length === 0) return null
+  const toggle = (opened: boolean) => {
+    setOpen(opened)
+    if (opened) {
+      prefetchAnalyses(
+        places.map(({ line }) => ({ text: line.text, narration: !line.speaker })),
+        level,
+      ).catch(() => undefined)
+    }
+  }
+  return (
+    <details className={styles.grammarPlaces} onToggle={(event) => toggle(event.currentTarget.open)}>
       <summary>Де саме</summary>
-      <ul className={styles.aboveList}>
-        {places.map(({ scene, line }, index) => (
-          <li key={line.id ?? `${scene.id}-${index}`}>
-            <button type="button" className={styles.linkButton} onClick={() => onOpenScene(scene.id)}>
-              {scene.title}
-            </button>
-            <span className={styles.aboveText}>{line.text}</span>
-          </li>
-        ))}
-      </ul>
+      {open && (
+        <ul className={styles.aboveList}>
+          {places.map(({ scene, line }, index) => (
+            <li key={line.id ?? `${scene.id}-${index}`}>
+              <button type="button" className={styles.linkButton} onClick={() => onOpenScene(scene.id)}>
+                {scene.title}
+              </button>
+              <GrammarLineText text={line.text} code={code} level={level} narration={!line.speaker} />
+            </li>
+          ))}
+        </ul>
+      )}
     </details>
   )
 }
@@ -169,7 +215,7 @@ function GrammarSummary({
                 у <b>{places.length}</b> з {checked} реплік
               </span>
               {places.length < MIN_GRAMMAR_LINES && <span className={styles.grammarWarn}>Замало — додай ще кілька реплік з цією граматикою.</span>}
-              <GrammarPlaces places={places} onOpenScene={onOpenScene} />
+              <GrammarPlaces places={places} code={code} level={story.level} onOpenScene={onOpenScene} />
             </li>
           ))}
         </ul>
@@ -194,7 +240,7 @@ function GrammarSummary({
                 >
                   {adding === code ? 'Додаю…' : 'Додати тег'}
                 </button>
-                <GrammarPlaces places={places} onOpenScene={onOpenScene} />
+                <GrammarPlaces places={places} code={code} level={story.level} onOpenScene={onOpenScene} />
               </li>
             ))}
           </ul>

@@ -656,7 +656,7 @@ function LevelSection({ user }: { user: User }) {
   )
 }
 
-function WalletSection() {
+function WalletSection({ withStreak }: { withStreak: boolean }) {
   const wallet = useWallet(true)
   const [history, setHistory] = useState<WalletTransaction[] | null>(null)
 
@@ -668,11 +668,11 @@ function WalletSection() {
 
   return (
     <section id="wallet" className={`sticker ${styles.card}`}>
-      <h2>Кристали і серія</h2>
+      <h2>{withStreak ? 'Кристали і серія' : 'Кристали'}</h2>
       <p className={styles.walletBalance}>
         На рахунку: <Crystals amount={wallet.balance} size={22} />
       </p>
-      <StreakWeek wallet={wallet} />
+      {withStreak && <StreakWeek wallet={wallet} />}
       {history && history.length > 0 && (
         <ul className={styles.history}>
           {history.map((item) => (
@@ -705,7 +705,7 @@ export function ProfilePage() {
       <AvatarSection user={user} onChanged={refresh} />
       {!user.birthDate && <BirthDateSection onChanged={refresh} />}
       {user.role === 'Student' && <LevelSection user={user} />}
-      {user.role !== 'Admin' && <WalletSection />}
+      <WalletSection withStreak={user.role !== 'Admin'} />
       <NameSection key={`${user.displayName}-${user.nameVisibility}`} user={user} onChanged={refresh} />
       {user.role === 'Student' ? (
         <>
