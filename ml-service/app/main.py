@@ -105,6 +105,8 @@ class GrammarResult(BaseModel):
     tag: str
     probability: float
     spans: list[GrammarSpan]
+    uncertain: bool = False
+    has_example: bool = Field(default=True, serialization_alias="hasExample")
 
 
 class LineResult(BaseModel):
@@ -171,7 +173,13 @@ def analyze_one(text: str, target: str, narration: bool, known: frozenset[Phrase
     units = [unit for unit in units if word_count(unit[3]) >= settings.MIN_WORDS_FOR_LEVEL]
     moderation = moderate_one(text)
     grammar = [
-        GrammarResult(tag=hit.tag, probability=hit.probability, spans=[GrammarSpan(start=start, end=end) for start, end in hit.spans])
+        GrammarResult(
+            tag=hit.tag,
+            probability=hit.probability,
+            spans=[GrammarSpan(start=start, end=end) for start, end in hit.spans],
+            uncertain=hit.uncertain,
+            has_example=hit.has_example,
+        )
         for hit in state["grammar"].analyze(doc)
     ]
     if not units:

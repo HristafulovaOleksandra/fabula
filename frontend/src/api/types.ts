@@ -384,6 +384,8 @@ export interface GrammarHit {
   tag: string
   probability: number
   spans: { start: number; end: number }[]
+  uncertain: boolean
+  hasExample: boolean
 }
 
 export interface GrammarInfo {

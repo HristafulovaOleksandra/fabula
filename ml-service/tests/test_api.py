@@ -295,3 +295,19 @@ def test_phrase_can_be_easier_than_its_words(client):
 def test_literal_verb_phrases_and_passive_are_not_phrases(client):
     results = analyze(client, ["This tool is used to cut wood.", "Turn to the left, please."], target="A2")
     assert not any(word["phrase"] for result in results for word in result["words"])
+
+
+def test_grammar_hits_are_marked_uncertain_for_passive(client):
+    text = "The letter was written by my brother."
+    [result] = analyze(client, [text])
+    grammar = grammar_of(result)
+
+    assert grammar["passive"]["uncertain"] is True
+    assert grammar["passive"]["hasExample"] is True
+    assert all(hit["uncertain"] is False for tag, hit in grammar.items() if tag not in {"passive", "relative_clauses"})
+
+
+def test_missing_apostrophes_do_not_change_grammar(client):
+    with_apostrophes, without = analyze(client, ["I don't know what I've done.", "I dont know what Ive done."])
+
+    assert set(grammar_of(with_apostrophes)) == set(grammar_of(without))

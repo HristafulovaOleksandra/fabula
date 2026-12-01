@@ -17,7 +17,7 @@ public record MlImageModeration(string Age, string Verdict, IReadOnlyList<string
 
 public record MlGrammarSpan(int Start, int End);
 
-public record MlGrammar(string Tag, double Probability, IReadOnlyList<MlGrammarSpan> Spans);
+public record MlGrammar(string Tag, double Probability, IReadOnlyList<MlGrammarSpan> Spans, bool Uncertain = false, bool HasExample = true);
 
 public record MlLine(
     MlTextModeration? Moderation,

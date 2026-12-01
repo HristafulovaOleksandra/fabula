@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { isRule } from '../../api/studio'
-import type { CefrLevel, StoryDetail } from '../../api/types'
+import type { CefrLevel, GrammarHit, StoryDetail } from '../../api/types'
+import { pluralUk } from '../../api/wallet'
 import { aboveTarget, aboveTitle, useCalibration } from './certainty'
-import { MAX_GRAMMAR_TAGS, MIN_GRAMMAR_LINES, grammarName, grammarUsage, useGrammarCatalog, type GrammarPlace } from './grammar'
+import { MAX_GRAMMAR_TAGS, MIN_GRAMMAR_LINES, NO_EXAMPLE_TITLE, UNCERTAIN_TITLE, grammarName, grammarUsage, useGrammarCatalog, type GrammarPlace } from './grammar'
 import { LEVEL_ORDER, prefetchAnalyses, useLineAnalysis } from './lineAnalysis'
 import { ModerationSummary } from './ModerationSummary'
 import { storyIssues } from './storyIssues'
 import styles from './Editor.module.css'
+
+const percent = (value: number) => `${Math.round(value * 100)}%`
 
 function LevelSummary({ story, onOpenScene }: { story: StoryDetail; onOpenScene: (sceneId: string) => void }) {
   const calibration = useCalibration()
@@ -109,13 +112,8 @@ function LevelSummary({ story, onOpenScene }: { story: StoryDetail; onOpenScene:
 function GrammarLineText({ text, code, level, narration }: { text: string; code: string; level: CefrLevel; narration: boolean }) {
   const state = useLineAnalysis(text, level, narration)
   const offset = text.length - text.trimStart().length
-  const spans =
-    state.status === 'ready'
-      ? (state.analysis.grammar ?? [])
-          .filter((hit) => hit.tag === code)
-          .flatMap((hit) => hit.spans.map((span) => ({ start: span.start + offset, end: span.end + offset })))
-          .sort((a, b) => a.start - b.start)
-      : []
+  const hit = state.status === 'ready' ? (state.analysis.grammar ?? []).find((item) => item.tag === code) : undefined
+  const spans = (hit?.spans ?? []).map((span) => ({ start: span.start + offset, end: span.end + offset })).sort((a, b) => a.start - b.start)
   const parts: { text: string; mark: boolean }[] = []
   let cursor = 0
   spans.forEach(({ start, end }) => {
@@ -127,6 +125,7 @@ function GrammarLineText({ text, code, level, narration }: { text: string; code:
   if (cursor < text.length) parts.push({ text: text.slice(cursor), mark: false })
   return (
     <span className={styles.aboveText}>
+      <GrammarHitMarks hit={hit} />
       {parts.map((part, index) =>
         part.mark ? (
           <mark key={index} className={styles.grammarPlaceMark}>
@@ -137,6 +136,24 @@ function GrammarLineText({ text, code, level, narration }: { text: string; code:
         ),
       )}
     </span>
+  )
+}
+
+function GrammarHitMarks({ hit }: { hit: GrammarHit | undefined }) {
+  if (!hit || (!hit.uncertain && hit.hasExample)) return null
+  return (
+    <>
+      {hit.uncertain && (
+        <span className={styles.grammarMaybe} title={UNCERTAIN_TITLE}>
+          можливо
+        </span>
+      )}
+      {!hit.hasExample && (
+        <span className={styles.grammarMaybe} title={NO_EXAMPLE_TITLE}>
+          без прикладу
+        </span>
+      )}{' '}
+    </>
   )
 }
 
@@ -187,6 +204,8 @@ function GrammarSummary({
   const { checked, used, suggestions } = grammarUsage(story, catalog.baseRates)
   const total = story.scenes.reduce((sum, scene) => sum + scene.lines.filter((line) => !isRule(line)).length, 0)
   const full = used.length >= MAX_GRAMMAR_TAGS
+  const strong = suggestions.filter((suggestion) => suggestion.strong)
+  const weak = suggestions.filter((suggestion) => !suggestion.strong)
 
   const add = async (code: string) => {
     const tag = catalog.tags.find((t) => t.code === code)
@@ -201,6 +220,18 @@ function GrammarSummary({
       setAdding(null)
     }
   }
+
+  const addButton = (code: string) => (
+    <button
+      type="button"
+      className={styles.keepWord}
+      disabled={full || adding !== null}
+      title={full ? `У історії вже ${MAX_GRAMMAR_TAGS} граматичні теги` : undefined}
+      onClick={() => add(code)}
+    >
+      {adding === code ? 'Додаю…' : 'Додати тег'}
+    </button>
+  )
 
   return (
     <section className={styles.fieldset}>
@@ -220,27 +251,36 @@ function GrammarSummary({
           ))}
         </ul>
       )}
-      {suggestions.length > 0 && (
+      {strong.length > 0 && (
         <>
           <h4 className={styles.grammarSubtitle}>Можна додати тег</h4>
-          <p className={styles.hint}>Модель часто бачить у репліках граматику, якої немає в тегах історії.</p>
+          <p className={styles.hint}>У репліках цієї граматики значно більше, ніж у звичайних діалогах, — випадковістю це не пояснити.</p>
           <ul className={styles.grammarUsage}>
-            {suggestions.map(({ code, places, baseRate }) => (
-              <li key={code}>
-                <span className={`${styles.grammarTagChip} ${styles.grammarMissing}`}>{grammarName(catalog, code)}</span>
+            {strong.map((suggestion) => (
+              <li key={suggestion.code}>
+                <span className={`${styles.grammarTagChip} ${styles.grammarMissing}`}>{grammarName(catalog, suggestion.code)}</span>
                 <span>
-                  у <b>{places.length}</b> з {checked} реплік (у звичайних діалогах — близько {Math.round(baseRate * 100)}%)
+                  у <b>{suggestion.places.length}</b> з {checked} реплік (у звичайних діалогах — близько {percent(suggestion.baseRate)})
                 </span>
-                <button
-                  type="button"
-                  className={styles.keepWord}
-                  disabled={full || adding !== null}
-                  title={full ? `У історії вже ${MAX_GRAMMAR_TAGS} граматичні теги` : undefined}
-                  onClick={() => add(code)}
-                >
-                  {adding === code ? 'Додаю…' : 'Додати тег'}
-                </button>
-                <GrammarPlaces places={places} code={code} level={story.level} onOpenScene={onOpenScene} />
+                {addButton(suggestion.code)}
+                <GrammarPlaces places={suggestion.places} code={suggestion.code} level={story.level} onOpenScene={onOpenScene} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {weak.length > 0 && (
+        <>
+          <h4 className={styles.grammarSubtitle}>Трапляється частіше, ніж зазвичай</h4>
+          <ul className={styles.grammarUsage}>
+            {weak.map((suggestion) => (
+              <li key={suggestion.code} className={styles.grammarWeak}>
+                <span>
+                  {grammarName(catalog, suggestion.code)} в історії більше, ніж зазвичай ({suggestion.places.length} {pluralUk(suggestion.places.length, 'репліка', 'репліки', 'реплік')} з{' '}
+                  {checked}; у звичайних діалогах — близько {percent(suggestion.baseRate)}). Реплік поки замало, щоб сказати напевно.
+                </span>
+                {addButton(suggestion.code)}
+                <GrammarPlaces places={suggestion.places} code={suggestion.code} level={story.level} onOpenScene={onOpenScene} />
               </li>
             ))}
           </ul>

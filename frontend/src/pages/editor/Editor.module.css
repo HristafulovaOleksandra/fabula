@@ -1634,3 +1634,25 @@
   text-decoration-thickness: 3px;
   text-underline-offset: 4px;
 }
+
+.grammarMaybe {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 8px;
+  border: 1px dashed var(--color-text-soft);
+  border-radius: 999px;
+  color: var(--color-text-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.grammarUncertain {
+  background: transparent;
+  color: var(--color-success);
+  border-style: dashed;
+}
+
+.grammarWeak {
+  color: var(--color-text-soft);
+  font-size: 0.92rem;
+}

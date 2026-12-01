@@ -6,8 +6,11 @@ from spacy.tokens import Doc
 from transformers import AutoTokenizer
 
 from . import settings
+from .normalize import normalize_apostrophes
 from fabula_grammar import TAG_TITLES, from_spacy, tag_words
 from fabula_grammar_transformer import GrammarTagger
+
+UNCERTAIN_TAGS = frozenset({"passive", "relative_clauses"})
 
 
 @dataclass
@@ -15,6 +18,8 @@ class GrammarHit:
     tag: str
     probability: float
     spans: list[tuple[int, int]] = field(default_factory=list)
+    uncertain: bool = False
+    has_example: bool = True
 
 
 class GrammarModel:
@@ -31,7 +36,7 @@ class GrammarModel:
 
     def base_rates(self) -> dict[str, float]:
         with open(settings.GRAMMAR_BASE_RATES_FILE, encoding="utf-8") as handle:
-            rows = {row[""]: float(row["G2"]) for row in csv.DictReader(handle)}
+            rows = {row["Тег"]: float(row["13 118 реплік"]) for row in csv.DictReader(handle)}
         return {tag: round(rows[TAG_TITLES[tag]], 4) for tag in self.tags}
 
     @torch.no_grad()
@@ -44,7 +49,7 @@ class GrammarModel:
         if not sentences:
             return []
         hits: dict[str, GrammarHit] = {}
-        for sentence, row in zip(sentences, self.probabilities([sentence.text for sentence in sentences])):
+        for sentence, row in zip(sentences, self.probabilities([normalize_apostrophes(sentence.text) for sentence in sentences])):
             rule_words = tag_words(from_spacy(sentence))
             for tag, probability, threshold in zip(self.tags, row, self.thresholds):
                 if probability < threshold:
@@ -53,7 +58,13 @@ class GrammarModel:
                 hit.probability = max(hit.probability, probability)
                 hit.spans += [(word.start, word.end) for word in rule_words.get(tag, [])]
         return [
-            GrammarHit(tag=tag, probability=round(hits[tag].probability, 4), spans=sorted(set(hits[tag].spans)))
+            GrammarHit(
+                tag=tag,
+                probability=round(hits[tag].probability, 4),
+                spans=sorted(set(hits[tag].spans)),
+                uncertain=tag in UNCERTAIN_TAGS,
+                has_example=bool(hits[tag].spans),
+            )
             for tag in self.tags
             if tag in hits
         ]

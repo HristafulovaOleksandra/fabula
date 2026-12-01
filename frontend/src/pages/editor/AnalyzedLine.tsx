@@ -1,10 +1,10 @@
 import type { ChangeEvent } from 'react'
-import type { AnalyzedWord, CefrLevel, FlaggedWord } from '../../api/types'
+import type { AnalyzedWord, CefrLevel, FlaggedWord, GrammarHit } from '../../api/types'
 import { pluralUk } from '../../api/wallet'
 import { findTargetWords } from '../../components/targetWords'
 import { AutoGrowTextarea } from './AutoGrowTextarea'
 import { aboveTarget, aboveTitle, useCalibration } from './certainty'
-import { grammarName, useGrammarCatalog } from './grammar'
+import { NO_EXAMPLE_TITLE, UNCERTAIN_TITLE, grammarName, useGrammarCatalog } from './grammar'
 import { replaceWord } from './lineEdit'
 import { useLineAnalysis } from './lineAnalysis'
 import styles from './Editor.module.css'
@@ -36,6 +36,17 @@ const FLAG_SHORT: Record<FlaggedWord['kind'], string> = {
   sexual: 'заборонено',
   hate: 'заборонено',
 }
+
+const hitNote = (hit: GrammarHit) => [hit.uncertain ? ' (можливо)' : '', hit.hasExample ? '' : ' · без прикладу'].join('')
+
+const hitTitle = (hit: GrammarHit) =>
+  [
+    'Граматика історії є в цій репліці',
+    hit.uncertain ? UNCERTAIN_TITLE : null,
+    hit.hasExample ? null : NO_EXAMPLE_TITLE,
+  ]
+    .filter(Boolean)
+    .join('. ')
 
 export function LevelBadge({ text, target, narration }: { text: string; target: CefrLevel; narration: boolean }) {
   const state = useLineAnalysis(text, target, narration)
@@ -304,26 +315,30 @@ export function AnalyzedLine({
           {grammar.length > 0 && (
             <div className={styles.grammarChips}>
               {grammar.map((code) => {
-                const found = grammarHits.some((hit) => hit.tag === code)
+                const hit = grammarHits.find((item) => item.tag === code)
+                const state = !hit ? styles.grammarMissing : hit.uncertain ? styles.grammarUncertain : styles.grammarFound
                 return (
-                  <span
-                    key={code}
-                    className={`${styles.grammarTagChip} ${found ? styles.grammarFound : styles.grammarMissing}`}
-                    title={found ? 'Граматика історії є в цій репліці' : 'Граматики історії в цій репліці немає'}
-                  >
+                  <span key={code} className={`${styles.grammarTagChip} ${state}`} title={hit ? hitTitle(hit) : 'Граматики історії в цій репліці немає'}>
                     {grammarName(catalog, code)}
+                    {hit && hitNote(hit)}
                   </span>
                 )
               })}
             </div>
           )}
           {grammarSpans.length > 0 && <p className={styles.hint}>Зеленим підкреслено слова граматики історії.</p>}
+          {grammarHits.some((hit) => hit.uncertain || !hit.hasExample) && (
+            <p className={styles.hint}>
+              «можливо» — для цієї конструкції модель частіше помиляється; «без прикладу» — модель бачить конструкцію, але не може показати слова. Такі теги
+              варто перевірити.
+            </p>
+          )}
           {grammarHits.some((hit) => !grammar.includes(hit.tag)) ? (
             <p className={styles.hint}>
               {grammar.length > 0 ? 'Ще модель бачить: ' : 'Модель бачить: '}
               {grammarHits
                 .filter((hit) => !grammar.includes(hit.tag))
-                .map((hit) => grammarName(catalog, hit.tag))
+                .map((hit) => grammarName(catalog, hit.tag) + hitNote(hit))
                 .join(', ')}
               .
             </p>
