@@ -14,6 +14,7 @@ public class User
     public double AvatarZoom { get; set; } = 1;
     public UserRole Role { get; set; }
     public CefrLevel? Level { get; set; }
+    public DateTime? LevelTestedAt { get; set; }
     public DateOnly? BirthDate { get; set; }
     public bool IsBlocked { get; set; }
     public List<string> FavoriteTopics { get; set; } = [];

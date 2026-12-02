@@ -20,6 +20,7 @@ public class Story
     public int RatingCount { get; set; }
     public int RatingSum { get; set; }
     public AgeRating AgeRating { get; set; }
+    public AgeRating? AgeFloor { get; set; }
     public StoryVisibility Visibility { get; set; }
     public string ModerationNote { get; set; } = "";
     public List<string> ApprovedContent { get; set; } = [];

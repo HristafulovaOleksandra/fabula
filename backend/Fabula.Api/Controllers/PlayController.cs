@@ -5,6 +5,7 @@ using Fabula.Api.Economy;
 using Fabula.Api.Entities;
 using Fabula.Api.Notifications;
 using Fabula.Api.Moderation;
+using Fabula.Api.Placement;
 using Fabula.Api.Tts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +16,7 @@ namespace Fabula.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api")]
-public class PlayController(FabulaDbContext db, WalletService wallet, EconomySettings economy, TtsWarmupQueue speech) : ControllerBase
+public class PlayController(FabulaDbContext db, WalletService wallet, EconomySettings economy, TtsWarmupQueue speech, LearningSettings learning) : ControllerBase
 {
     [HttpGet("play/completed")]
     public async Task<ActionResult<IReadOnlyList<Guid>>> Completed(CancellationToken cancellationToken)
@@ -242,6 +243,19 @@ public class PlayController(FabulaDbContext db, WalletService wallet, EconomySet
                         Notifier.Notify(db, assignment.TeacherId, NotificationKind.AssignmentCompleted,
                             $"{user.Username} виконав(-ла) домашнє завдання «{story.Title}»{Notifier.MistakesText(understanding)}.",
                             $"/profile?report={assignment.Id}");
+                    }
+                }
+
+                if (user.Role == UserRole.Student && user.Level is not null && story.AuthorId != user.Id)
+                {
+                    var alreadyCounted = await LevelCheck.StoriesSinceTestAsync(db, user.Id, user.LevelTestedAt, cancellationToken);
+                    var repeat = await db.GameSessions.AnyAsync(g => g.UserId == user.Id && g.StoryId == story.Id && g.Id != session.Id
+                        && g.Completed && g.FinishedAt > (user.LevelTestedAt ?? DateTime.MinValue), cancellationToken);
+                    if (!repeat && alreadyCounted + 1 == learning.RetestAfterStories)
+                    {
+                        Notifier.Notify(db, user.Id, NotificationKind.LevelCheck,
+                            $"Ти пройшов(-ла) {learning.RetestAfterStories} історій від останнього тесту. Перевір, чи не підріс твій рівень!",
+                            "/welcome?step=test");
                     }
                 }
             }

@@ -182,3 +182,108 @@
   color: var(--color-success);
   border: 1px solid var(--color-success);
 }
+
+.picker {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.picker button {
+  min-width: 34px;
+  min-height: 30px;
+  padding: 2px 6px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.picker button.pickModel {
+  border-style: dashed;
+}
+
+.picker button.pickOn {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #fff;
+}
+
+.labeled td {
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+}
+
+.progress {
+  height: 12px;
+  border: var(--line) solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-paper);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-success);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wordCloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.wordCloud b {
+  color: var(--color-text-soft);
+  font-size: 0.8rem;
+}
+
+.attention td {
+  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+}
+
+.attentionPanel {
+  border-left: 6px solid var(--color-warning);
+}
+
+.linkButton {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.weekBars li {
+  grid-template-columns: 48px minmax(0, 1fr) 36px;
+}
+
+.weekBars li > span:last-child {
+  grid-column: 2 / -1;
+  margin-top: -6px;
+}
+
+.weekBars li > span:last-child:empty {
+  display: none;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-weight: 700;
+}

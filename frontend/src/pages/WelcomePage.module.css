@@ -183,3 +183,9 @@
     padding: 18px;
   }
 }
+
+.levelChange {
+  margin: 0;
+  font-weight: 800;
+  color: var(--color-primary);
+}

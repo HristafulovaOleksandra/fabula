@@ -166,11 +166,20 @@ function TestStep({ test, onDone }: { test: PlacementTest; onDone: (result: Plac
   )
 }
 
+const LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C']
+
 function ResultStep({ result }: { result: PlacementResult }) {
   return (
     <section className={`sticker ${styles.card} ${styles.result}`}>
       <Mascot mood="celebrate" size={170} />
       <h1>Твій рівень — {result.level}</h1>
+      {result.previousLevel && result.previousLevel !== result.level && (
+        <p className={styles.levelChange}>
+          Було {result.previousLevel} → стало {result.level}
+          {LEVEL_ORDER.indexOf(result.level) > LEVEL_ORDER.indexOf(result.previousLevel) ? '. Вітаємо, ти зростаєш!' : '. Нічого страшного — історії тепер будуть трохи простішими.'}
+        </p>
+      )}
+      {result.previousLevel && result.previousLevel === result.level && <p className={styles.levelChange}>Рівень той самий — {result.level}. Так тримати!</p>}
       <p>Добірка «Для тебе» тепер складається з історій цього рівня і твоїх улюблених тем. Тест можна пройти ще раз у профілі.</p>
       <ul className={styles.scores}>
         {result.levels.map((score) => (

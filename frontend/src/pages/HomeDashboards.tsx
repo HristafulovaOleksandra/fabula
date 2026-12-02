@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import { DEFAULT_STORY_TITLE, errorText, studio } from '../api/studio'
-import type { AdminOverview, Assignment, QueueItem, RecentStory, StudioOverview, StudioStory, User } from '../api/types'
+import type { AdminOverview, Assignment, PlacementStatus, QueueItem, RecentStory, StudioOverview, StudioStory, User } from '../api/types'
 import { profileApi } from '../api/profile'
 import { useWallet } from '../api/wallet'
 import { formatDue } from '../components/assignmentFormat'
@@ -12,6 +12,33 @@ import { CompletedBadge, StoryCard, StoryGrid } from '../components/StoryCard'
 import { StreakWeek } from '../components/StreakWeek'
 import { isPrivatePublished, storyStatusLabel } from '../components/storyStatus'
 import styles from './HomePage.module.css'
+
+function LevelCheckCard() {
+  const [status, setStatus] = useState<PlacementStatus | null>(null)
+
+  useEffect(() => {
+    api<PlacementStatus>('/placement/status')
+      .then(setStatus)
+      .catch(() => setStatus(null))
+  }, [])
+
+  if (!status?.due) return null
+  return (
+    <section className={`sticker ${styles.onboarding}`}>
+      <Mascot mood="thinking" size={90} />
+      <div>
+        <h2>Час перевірити рівень</h2>
+        <p>
+          Від останнього тесту ти пройшов(-ла) {status.storiesSince} історій. Можливо, твій рівень {status.level} уже підріс — короткий тест покаже, і добірка «Для
+          тебе» підлаштується.
+        </p>
+      </div>
+      <Link to="/welcome?step=test" className="btn">
+        Пройти тест
+      </Link>
+    </section>
+  )
+}
 
 function lastPlayed(value: string) {
   const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
@@ -135,6 +162,7 @@ export function StudentHome({ user }: { user: User }) {
           </Link>
         </section>
       )}
+      {user.level && user.favoriteTopics.length > 0 && <LevelCheckCard />}
       <Homework />
       <RecentReading />
     </div>

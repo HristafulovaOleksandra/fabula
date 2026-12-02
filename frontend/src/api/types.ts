@@ -495,8 +495,27 @@ export interface PlacementLevelScore {
 
 export interface PlacementResult {
   level: CefrLevel
+  previousLevel: CefrLevel | null
   levels: PlacementLevelScore[]
   user: User
+}
+
+export interface PlacementHistoryItem {
+  level: CefrLevel
+  previousLevel: CefrLevel | null
+  correct: number
+  total: number
+  storiesBefore: number
+  takenAt: string
+}
+
+export interface PlacementStatus {
+  level: CefrLevel | null
+  testedAt: string | null
+  storiesSince: number
+  retestAfter: number
+  due: boolean
+  history: PlacementHistoryItem[]
 }
 
 export type AssignmentState = 'Open' | 'Overdue' | 'Done'
@@ -581,6 +600,9 @@ export interface ModerationFinding {
   verdict: ModerationVerdict
   reasons: string[]
   words: FlaggedWord[]
+  modelAge: AgeRating
+  modelVerdict: ModerationVerdict
+  decided: boolean
 }
 
 export interface ModerationReport {
@@ -631,6 +653,66 @@ export interface AdminUser {
   storyCount: number
   createdAt: string
   avatar: AvatarImage
+  trust: AuthorTrust | null
+}
+
+export type TrustLevel = 'Normal' | 'Trusted' | 'Warning' | 'Danger'
+
+export interface AuthorTrust {
+  level: TrustLevel
+  published: number
+  flags: number
+  rejected: number
+  blocked: number
+}
+
+export interface ContentDecisionInput {
+  content: string
+  age: AgeRating
+  blocked: boolean
+}
+
+export interface LevelPairCount {
+  model: CefrLevel | null
+  correct: CefrLevel
+  count: number
+}
+
+export interface MlTraining {
+  feedback: {
+    labeled: number
+    goal: number
+    exact: number
+    withinOne: number
+    modelHigher: number
+    modelLower: number
+    pairs: LevelPairCount[]
+  }
+  moderation: {
+    decisions: number
+    kept: number
+    lowered: number
+    raised: number
+    blocked: number
+    reasons: { reason: string; decisions: number; lowered: number; kept: number; raised: number; blocked: number }[]
+  }
+  allowedWords: { word: string; stories: number }[]
+  weeks: { week: string; checked: number; above: number; meanScore: number | null }[]
+  reviewCandidates: number
+}
+
+export interface ReviewLine {
+  id: string
+  storyId: string
+  storyTitle: string
+  storyLevel: CefrLevel
+  sceneTitle: string
+  speaker: string
+  text: string
+  level: CefrLevel | null
+  score: number | null
+  margin: number
+  correctLevel: CefrLevel | null
 }
 
 export interface NamedCount {
@@ -694,6 +776,7 @@ export interface LineMl {
   score: number | null
   checkedAt: string | null
   grammarTags: string[]
+  correctLevel: CefrLevel | null
 }
 
 export interface StoryMlDetail {
@@ -777,7 +860,7 @@ export interface StudentStats {
   stories: StoryStats[]
 }
 
-export type NotificationKind = 'AssignmentGiven' | 'AssignmentCompleted' | 'Invitation' | 'InvitationAccepted'
+export type NotificationKind = 'AssignmentGiven' | 'AssignmentCompleted' | 'Invitation' | 'InvitationAccepted' | 'LevelCheck'
 
 export interface AppNotification {
   id: string

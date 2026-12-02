@@ -194,6 +194,98 @@
   opacity: 0.6;
 }
 
+.findingHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.findingHead select,
+.ageField select {
+  min-height: 34px;
+  padding: 2px 8px;
+  border: var(--line) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  font: inherit;
+}
+
+.findings li.findingBlocked {
+  border-left: 4px solid var(--color-accent);
+  padding-left: 8px;
+}
+
+.ageField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.userTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.userTools .search {
+  margin-bottom: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.legend {
+  margin: 0 0 12px;
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+}
+
+.legend span {
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.users li.trustGood {
+  border-color: var(--color-success);
+  border-left-width: 6px;
+}
+
+.users li.trustWarn {
+  border-color: var(--color-warning);
+  border-left-width: 6px;
+}
+
+.users li.trustBad {
+  border-color: var(--color-accent);
+  border-left-width: 6px;
+}
+
+.legend .trustGood {
+  color: var(--color-success);
+}
+
+.legend .trustWarn {
+  color: var(--color-warning-text);
+}
+
+.legend .trustBad {
+  color: var(--color-accent);
+}
+
+.trustLine {
+  color: var(--color-text);
+}
+
 @media (max-width: 640px) {
   .users li {
     grid-template-columns: auto minmax(0, 1fr);

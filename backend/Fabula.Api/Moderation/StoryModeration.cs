@@ -15,7 +15,10 @@ public record ModerationFinding(
     AgeRating Age,
     ModerationVerdict Verdict,
     IReadOnlyList<string> Reasons,
-    IReadOnlyList<MlFlaggedWord> Words);
+    IReadOnlyList<MlFlaggedWord> Words,
+    AgeRating ModelAge = AgeRating.All,
+    ModerationVerdict ModelVerdict = ModerationVerdict.Ok,
+    bool Decided = false);
 
 public record ModerationReport(bool Available, AgeRating Age, ModerationVerdict Verdict, IReadOnlyList<ModerationFinding> Findings);
 
@@ -49,14 +52,19 @@ public class StoryModeration(FabulaDbContext db, MlClient ml, ImageStorage image
         }
 
         var approved = story.ApprovedContent.ToHashSet();
+        var decisions = await db.ContentDecisions.AsNoTracking()
+            .Where(d => d.StoryId == story.Id)
+            .ToDictionaryAsync(d => d.Content, cancellationToken);
         var findings = new List<ModerationFinding>();
         foreach (var (item, result) in texts.Zip(moderated))
         {
-            var age = ParseAge(result.Age);
-            var verdict = approved.Contains(item.Text) ? ModerationVerdict.Ok : ParseVerdict(result.Verdict);
+            var modelAge = ParseAge(result.Age);
+            var modelVerdict = ParseVerdict(result.Verdict);
+            var (age, verdict, decided) = Resolve(item.Text, modelAge, modelVerdict, approved, decisions);
             if (age != AgeRating.All || verdict != ModerationVerdict.Ok)
             {
-                findings.Add(new ModerationFinding("text", item.Location, item.SceneId, item.Text, null, age, verdict, result.Reasons, result.Words));
+                findings.Add(new ModerationFinding("text", item.Location, item.SceneId, item.Text, null, age, verdict, result.Reasons, result.Words,
+                    modelAge, modelVerdict, decided));
             }
         }
 
@@ -68,20 +76,37 @@ public class StoryModeration(FabulaDbContext db, MlClient ml, ImageStorage image
                 return new ModerationReport(false, story.AgeRating, ModerationVerdict.Ok, []);
             }
 
-            var imageVerdict = approved.Contains(item.Path) ? ModerationVerdict.Ok : check.Verdict;
-            if (check.Age != AgeRating.All || imageVerdict != ModerationVerdict.Ok)
+            var (imageAge, imageVerdict, imageDecided) = Resolve(item.Path, check.Age, check.Verdict, approved, decisions);
+            if (imageAge != AgeRating.All || imageVerdict != ModerationVerdict.Ok)
             {
-                findings.Add(new ModerationFinding("image", item.Location, item.SceneId, null, item.Path, check.Age, imageVerdict, check.Reasons, []));
+                findings.Add(new ModerationFinding("image", item.Location, item.SceneId, null, item.Path, imageAge, imageVerdict, check.Reasons, [],
+                    check.Age, check.Verdict, imageDecided));
             }
         }
 
-        var storyAge = findings.Count == 0 ? AgeRating.All : findings.Max(f => f.Age);
+        var floor = story.AgeFloor ?? AgeRating.All;
+        var storyAge = findings.Count == 0 ? floor : (AgeRating)Math.Max((int)floor, (int)findings.Max(f => f.Age));
         var storyVerdict = findings.Count == 0 ? ModerationVerdict.Ok : findings.Max(f => f.Verdict);
         var ordered = findings
             .OrderByDescending(f => f.Verdict)
             .ThenByDescending(f => f.Age)
             .ToList();
         return new ModerationReport(true, storyAge, storyVerdict, ordered);
+    }
+
+    private static (AgeRating Age, ModerationVerdict Verdict, bool Decided) Resolve(
+        string content,
+        AgeRating modelAge,
+        ModerationVerdict modelVerdict,
+        HashSet<string> approved,
+        Dictionary<string, ContentDecision> decisions)
+    {
+        if (decisions.TryGetValue(content, out var decision))
+        {
+            return (decision.Age, decision.Blocked ? ModerationVerdict.Blocked : ModerationVerdict.Ok, true);
+        }
+
+        return approved.Contains(content) ? (modelAge, ModerationVerdict.Ok, true) : (modelAge, modelVerdict, false);
     }
 
     public async Task<ImageCheck?> CheckImageAsync(string publicPath, CancellationToken cancellationToken)

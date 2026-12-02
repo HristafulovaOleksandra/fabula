@@ -108,7 +108,8 @@ public enum NotificationKind
     AssignmentGiven,
     AssignmentCompleted,
     Invitation,
-    InvitationAccepted
+    InvitationAccepted,
+    LevelCheck
 }
 
 public enum LineKind

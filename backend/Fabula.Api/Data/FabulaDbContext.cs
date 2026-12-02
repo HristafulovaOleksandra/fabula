@@ -27,6 +27,9 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<StoryRating> StoryRatings => Set<StoryRating>();
     public DbSet<ImageCheck> ImageChecks => Set<ImageCheck>();
+    public DbSet<ContentDecision> ContentDecisions => Set<ContentDecision>();
+    public DbSet<LevelFeedback> LevelFeedback => Set<LevelFeedback>();
+    public DbSet<PlacementResult> PlacementResults => Set<PlacementResult>();
     public DbSet<Streak> Streaks => Set<Streak>();
     public DbSet<TeachingLink> TeachingLinks => Set<TeachingLink>();
     public DbSet<Follow> Follows => Set<Follow>();
@@ -144,6 +147,28 @@ public class FabulaDbContext(DbContextOptions<FabulaDbContext> options) : DbCont
             state.HasIndex(s => new { s.LibraryCharacterId, s.Key }).IsUnique();
         });
         model.Entity<UserWord>().HasIndex(w => new { w.UserId, w.Lemma }).IsUnique();
+        model.Entity<ContentDecision>(decision =>
+        {
+            decision.HasIndex(d => new { d.StoryId, d.ContentHash }).IsUnique();
+            decision.Property(d => d.ContentHash).HasMaxLength(64);
+            decision.HasOne<Story>().WithMany().HasForeignKey(d => d.StoryId).OnDelete(DeleteBehavior.Cascade);
+            decision.HasOne<User>().WithMany().HasForeignKey(d => d.ReviewedById).OnDelete(DeleteBehavior.SetNull);
+            decision.Property(d => d.Location).HasMaxLength(300);
+        });
+        model.Entity<LevelFeedback>(feedback =>
+        {
+            feedback.HasIndex(f => f.LineId).IsUnique();
+            feedback.HasIndex(f => f.StoryId);
+            feedback.HasOne<Story>().WithMany().HasForeignKey(f => f.StoryId).OnDelete(DeleteBehavior.Cascade);
+            feedback.Property(f => f.Text).HasMaxLength(1200);
+            feedback.Property(f => f.ModelName).HasMaxLength(100);
+            feedback.HasOne<User>().WithMany().HasForeignKey(f => f.ReviewerId).OnDelete(DeleteBehavior.SetNull);
+        });
+        model.Entity<PlacementResult>(result =>
+        {
+            result.HasIndex(r => new { r.UserId, r.TakenAt });
+            result.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
         model.Entity<WordAnswer>(answer =>
         {
             answer.HasIndex(a => new { a.UserId, a.AnsweredAt });

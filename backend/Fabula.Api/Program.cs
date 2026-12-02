@@ -44,6 +44,10 @@ builder.Services.AddDbContext<FabulaDbContext>(options => options.UseNpgsql(conn
 builder.Services.AddSingleton(jwt);
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton(new ImageStorage(uploadsPath));
+builder.Services.AddSingleton(builder.Configuration.GetSection("Learning").Get<Fabula.Api.Placement.LearningSettings>()
+    ?? new Fabula.Api.Placement.LearningSettings(5));
+builder.Services.AddSingleton(builder.Configuration.GetSection("Trust").Get<Fabula.Api.Moderation.TrustSettings>()
+    ?? new Fabula.Api.Moderation.TrustSettings(180, 3, 2, 2, 3, 0.5, 3, 0.25));
 builder.Services.AddSingleton(builder.Configuration.GetSection("Economy").Get<EconomySettings>()
     ?? throw new InvalidOperationException("У appsettings.json немає розділу Economy."));
 builder.Services.AddSingleton(new WordDictionary(Path.Combine(AppContext.BaseDirectory, "Resources", "en-uk.tsv")));
@@ -55,6 +59,7 @@ builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddScoped<PasswordResetService>();
 builder.Services.AddScoped<EmailChangeService>();
 builder.Services.AddScoped<WalletService>();
+builder.Services.AddScoped<AuthorTrust>();
 builder.Services.AddScoped<StoryModeration>();
 builder.Services.AddHostedService<PublishedStoriesCheck>();
 builder.Services.AddRateLimiter(options =>

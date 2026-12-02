@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import { profileApi } from '../api/profile'
-import type { Assignment, NameVisibility, PublicUser, TeachingLink, User, WalletTransaction } from '../api/types'
+import type { Assignment, NameVisibility, PlacementStatus, PublicUser, TeachingLink, User, WalletTransaction } from '../api/types'
 import { AssignDialog, AssignmentList } from '../components/Assignments'
 import { REASON_LABELS, useWallet } from '../api/wallet'
 import { Crystals } from '../components/Brand'
@@ -622,6 +622,39 @@ function BirthDateSection({ onChanged }: { onChanged: () => Promise<void> }) {
   )
 }
 
+function LevelHistory() {
+  const [status, setStatus] = useState<PlacementStatus | null>(null)
+
+  useEffect(() => {
+    api<PlacementStatus>('/placement/status')
+      .then(setStatus)
+      .catch(() => setStatus(null))
+  }, [])
+
+  if (!status?.level) return null
+  return (
+    <div className={styles.levelHistory}>
+      <p className={styles.hint}>
+        {status.testedAt ? `Тест пройдено ${new Date(status.testedAt).toLocaleDateString('uk-UA')}. ` : ''}
+        Після нього пройдено історій: {status.storiesSince} з {status.retestAfter}
+        {status.due ? ' — саме час перевірити рівень знову.' : ' — після цього запропонуємо перевірити рівень знову.'}
+      </p>
+      {status.history.length > 1 && (
+        <ul>
+          {status.history.map((entry) => (
+            <li key={entry.takenAt}>
+              {new Date(entry.takenAt).toLocaleDateString('uk-UA')}: <b>{entry.previousLevel ? `${entry.previousLevel} → ${entry.level}` : entry.level}</b>{' '}
+              <span className={styles.hint}>
+                ({entry.correct} з {entry.total} правильно)
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function LevelSection({ user }: { user: User }) {
   return (
     <section className={`sticker ${styles.card}`}>
@@ -630,6 +663,7 @@ function LevelSection({ user }: { user: User }) {
         Рівень англійської:{' '}
         {user.level ? <span className="level-badge">{user.level}</span> : <b>ще не визначено — пройди вступний тест</b>}
       </p>
+      <LevelHistory />
       <div className={styles.topicChips}>
         {user.favoriteTopics.length === 0 ? (
           <span className={styles.hint}>Улюблені теми ще не обрано.</span>

@@ -403,7 +403,7 @@
 
 .lineRow {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) auto;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
   gap: 8px;
   align-items: start;
 }
@@ -780,6 +780,13 @@
   display: grid;
   gap: 6px;
   align-content: start;
+  min-width: 0;
+}
+
+.lineSide select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .levelBadge {

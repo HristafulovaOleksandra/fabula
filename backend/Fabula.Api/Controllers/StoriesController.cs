@@ -12,7 +12,7 @@ namespace Fabula.Api.Controllers;
 
 [ApiController]
 [Route("api/stories")]
-public class StoriesController(FabulaDbContext db, EconomySettings economy, StoryModeration moderation) : ControllerBase
+public class StoriesController(FabulaDbContext db, EconomySettings economy, StoryModeration moderation, AuthorTrust trust) : ControllerBase
 {
     private const int MaxGrammarTags = 3;
 
@@ -65,11 +65,16 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
                                      || s.Author!.Username == username);
         }
 
-        query = sort == "rating"
-            ? query.OrderByDescending(s => s.RatingCount == 0 ? 0 : (double)s.RatingSum / s.RatingCount).ThenByDescending(s => s.RatingCount).ThenByDescending(s => s.UpdatedAt)
-            : query.OrderByDescending(s => s.UpdatedAt);
         var stories = await query.AsSplitQuery().ToListAsync(cancellationToken);
-        return Ok(stories.Select(s => s.ToSummary()).ToList());
+        var trusted = mine ? [] : await trust.TrustedAsync(stories.Select(s => s.AuthorId).ToList(), cancellationToken);
+        var bonusDays = trust.Settings.FreshnessBonusDays;
+        var ratingBonus = trust.Settings.RatingBonus;
+        double Rating(Story s) => (s.RatingCount == 0 ? 0 : (double)s.RatingSum / s.RatingCount) + (trusted.Contains(s.AuthorId) ? ratingBonus : 0);
+        DateTime Freshness(Story s) => trusted.Contains(s.AuthorId) ? s.UpdatedAt.AddDays(bonusDays) : s.UpdatedAt;
+        var ordered = sort == "rating"
+            ? stories.OrderByDescending(Rating).ThenByDescending(s => s.RatingCount).ThenByDescending(Freshness)
+            : stories.OrderByDescending(Freshness);
+        return Ok(ordered.Select(s => s.ToSummary()).ToList());
     }
 
     [Authorize]
@@ -102,6 +107,7 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
         }
 
         var candidates = await query.AsSplitQuery().ToListAsync(cancellationToken);
+        var trusted = await trust.TrustedAsync(candidates.Select(s => s.AuthorId).ToList(), cancellationToken);
         var picks = candidates
             .Select(story =>
             {
@@ -129,7 +135,7 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
                     reasons.Add("Автор, на якого ти підписаний(-а)");
                 }
 
-                var score = 2 * favoriteMatches.Count + playedMatches.Count + (fromFollowed ? 2 : 0);
+                var score = 2 * favoriteMatches.Count + playedMatches.Count + (fromFollowed ? 2 : 0) + (trusted.Contains(story.AuthorId) ? 1 : 0);
                 return (story, score, reasons);
             })
             .OrderByDescending(p => p.score)

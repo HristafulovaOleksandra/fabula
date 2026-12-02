@@ -1,4 +1,4 @@
-﻿using Fabula.Api.Auth;
+using Fabula.Api.Auth;
 using Fabula.Api.Data;
 using Fabula.Api.Entities;
 using Fabula.Api.Ml;
@@ -57,7 +57,8 @@ public record LineMlDto(
     CefrLevel? Level,
     double? Score,
     DateTime? CheckedAt,
-    IReadOnlyList<string> GrammarTags);
+    IReadOnlyList<string> GrammarTags,
+    CefrLevel? CorrectLevel = null);
 
 public record StoryMlDetailDto(StoryMlRow Story, IReadOnlyList<LineMlDto> Lines);
 
@@ -156,6 +157,10 @@ public class AdminStatsController(FabulaDbContext db, MlClient ml) : ControllerB
             .Select(x => new LineMlDto(x.line.Id, x.scene.Title, x.scene.Order, x.line.Order, x.line.Speaker, x.line.Text,
                 x.line.Level, x.line.LevelScore, x.line.LevelCheckedAt, x.line.GrammarTags))
             .ToListAsync(cancellationToken);
+        var lineIds = lines.Select(l => l.Id).ToList();
+        var labels = await db.LevelFeedback.AsNoTracking().Where(f => lineIds.Contains(f.LineId))
+            .ToDictionaryAsync(f => f.LineId, f => f.CorrectLevel, cancellationToken);
+        lines = lines.Select(l => labels.TryGetValue(l.Id, out var correct) ? l with { CorrectLevel = correct } : l).ToList();
         var codes = StoryGrammar(story);
         var row = new StoryMlRow(story.Id, story.Title, story.Author?.Username ?? "", story.Level, story.Status, story.AgeRating,
             lines.Count, lines.Count(l => l.Level != null), lines.Count(l => l.Level == null && l.CheckedAt != null),
