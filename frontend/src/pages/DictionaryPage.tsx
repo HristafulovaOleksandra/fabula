@@ -63,7 +63,7 @@ function Quiz({ onDone }: { onDone: () => void }) {
       <section className={`sticker ${styles.card} ${styles.center}`}>
         <Mascot mood="celebrate" size={130} />
         <h2>Усі слова вивчено!</h2>
-        <p>Додавай нові слова в програвачі — торкнись будь-якого слова в репліці.</p>
+        <p>Додавай нові слова в програвачі – торкнись будь-якого слова в репліці.</p>
         <button type="button" className="btn" onClick={onDone}>
           До словника
         </button>

@@ -73,7 +73,7 @@ function sceneProblem(form: SceneForm) {
   if (!form.title.trim()) return 'назва сцени порожня'
   if (form.lines.some((l) => isRule(l) && !l.ruleTitle?.trim())) return 'у правила немає назви'
   if (form.lines.some((l) => isRule(l) && !l.text.trim())) return 'у правила немає пояснення'
-  if (form.lines.some((l) => !l.text.trim())) return 'є порожня репліка — допиши або видали її'
+  if (form.lines.some((l) => !l.text.trim())) return 'є порожня репліка – допиши або видали її'
   if (form.choices.some((c) => !c.text.trim())) return 'є вибір без тексту'
   return null
 }
@@ -264,7 +264,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
         <legend>Репліки ({form.lines.length})</legend>
         {form.lines.length > 0 && (
           <p className={styles.hint}>
-            <span className={styles.inlineIcon}>⤢</span> — детальний розбір репліки.
+            <span className={styles.inlineIcon}>⤢</span> – детальний розбір репліки.
           </p>
         )}
         {form.lines.map((line, index) => (
@@ -362,7 +362,7 @@ export function ScenePanel({ story, economy, scene, onSaved, onDirtyChange, onDe
 
       <fieldset className={styles.fieldset}>
         <legend>Вибори ({form.choices.length})</legend>
-        {form.choices.length === 0 && <p className={styles.hint}>Сцена без виборів — це кінець історії.</p>}
+        {form.choices.length === 0 && <p className={styles.hint}>Сцена без виборів – це кінець історії.</p>}
         {form.choices.map((choice, index) => (
           <div key={index} className={`${styles.choiceRow} ${choice.isWrong ? styles.choiceWrong : ''}`}>
             <input

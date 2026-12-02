@@ -206,7 +206,7 @@ export function StoryPanel({ story, economy, tags, onTagCreated, onSaved, onDirt
         <small>
           {form.visibility === 'Public'
             ? 'Після публікації історія з’явиться в бібліотеці.'
-            : 'Історії не буде в бібліотеці — її можна лише призначити своїм учням як домашнє завдання.'}
+            : 'Історії не буде в бібліотеці – її можна лише призначити своїм учням як домашнє завдання.'}
         </small>
       </div>
       <div className={styles.twoColumns}>
@@ -220,7 +220,7 @@ export function StoryPanel({ story, economy, tags, onTagCreated, onSaved, onDirt
             <AutoGrowTextarea
               rows={3}
               maxLength={2000}
-              placeholder="Про що ця історія — коротко, щоб учневі захотілося її пройти"
+              placeholder="Про що ця історія – коротко, щоб учневі захотілося її пройти"
               value={form.description}
               onChange={(e) => update({ ...form, description: e.target.value })}
             />
@@ -284,7 +284,7 @@ export function StoryPanel({ story, economy, tags, onTagCreated, onSaved, onDirt
             <label className="field">
               Початкова сцена
               <select value={form.startSceneId ?? ''} onChange={(e) => update({ ...form, startSceneId: e.target.value || null })}>
-                {!form.startSceneId && <option value="">—</option>}
+                {!form.startSceneId && <option value="">–</option>}
                 {story.scenes.map((scene) => (
                   <option key={scene.id} value={scene.id}>
                     {scene.title}

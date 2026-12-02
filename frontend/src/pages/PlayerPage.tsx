@@ -381,14 +381,14 @@ export function PlayerPage() {
         </div>
         <div className={`sticker ${styles.rewards}`}>
           {summary.free ? (
-            <p>Це перегляд автора — кристали й серія не змінюються.</p>
+            <p>Це перегляд автора – кристали й серія не змінюються.</p>
           ) : summary.rewards.length > 0 ? (
             <ul>
               {summary.rewards.map((reward, index) => (
                 <li key={`${reward.reason}-${index}`}>
                   <span>
                     {REASON_LABELS[reward.reason]}
-                    {reward.amount === 0 && reward.reason === 'StoryCompleted' && ' — денний ліміт нагород за історії вичерпано'}
+                    {reward.amount === 0 && reward.reason === 'StoryCompleted' && ' – денний ліміт нагород за історії вичерпано'}
                   </span>
                   <b>
                     +<Crystals amount={reward.amount} />
@@ -414,7 +414,7 @@ export function PlayerPage() {
           <ul className={styles.savedWords}>
             {summary.wordsSaved.map((word) => (
               <li key={word.word}>
-                <b>{word.word}</b> — {word.translation}
+                <b>{word.word}</b> – {word.translation}
               </li>
             ))}
           </ul>

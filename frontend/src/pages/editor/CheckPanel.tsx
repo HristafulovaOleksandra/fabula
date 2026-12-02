@@ -50,7 +50,7 @@ function LevelSummary({ story, onOpenScene }: { story: StoryDetail; onOpenScene:
             {above.length > 0 && (
               <>
                 {' '}
-                — <span className={styles.sureText}>точно: {sure}</span>, <span className={styles.maybeText}>можливо: {maybe}</span>
+                – <span className={styles.sureText}>точно: {sure}</span>, <span className={styles.maybeText}>можливо: {maybe}</span>
               </>
             )}
             .
@@ -76,12 +76,12 @@ function LevelSummary({ story, onOpenScene }: { story: StoryDetail; onOpenScene:
           {above.length > 0 && (
             <p className={styles.legend}>
               <span className={styles.legendSure} /> модель права в 80% і більше таких випадків
-              <span className={styles.legendMaybe} /> менше 80% — варто перечитати самому
+              <span className={styles.legendMaybe} /> менше 80% – варто перечитати самому
             </p>
           )}
           {short > 0 && (
             <p className={styles.hint}>
-              Коротких реплік (1–2 слова): {short} — модель їх не оцінює, у статистиці вони рахуються як нескладні.
+              Коротких реплік (1–2 слова): {short} – модель їх не оцінює, у статистиці вони рахуються як нескладні.
             </p>
           )}
           {pending > 0 && <p className={styles.hint}>Ще оцінюються: {pending}. Онови сторінку за хвилину.</p>}
@@ -236,7 +236,7 @@ function GrammarSummary({
   return (
     <section className={styles.fieldset}>
       <h3>Граматика історії</h3>
-      {used.length === 0 && <p className={styles.hint}>Граматичних тегів ще немає — їх можна обрати в «Про історію».</p>}
+      {used.length === 0 && <p className={styles.hint}>Граматичних тегів ще немає – їх можна обрати в «Про історію».</p>}
       {used.length > 0 && (
         <ul className={styles.grammarUsage}>
           {used.map(({ code, places }) => (
@@ -245,7 +245,7 @@ function GrammarSummary({
               <span>
                 у <b>{places.length}</b> з {checked} реплік
               </span>
-              {places.length < MIN_GRAMMAR_LINES && <span className={styles.grammarWarn}>Замало — додай ще кілька реплік з цією граматикою.</span>}
+              {places.length < MIN_GRAMMAR_LINES && <span className={styles.grammarWarn}>Замало – додай ще кілька реплік з цією граматикою.</span>}
               <GrammarPlaces places={places} code={code} level={story.level} onOpenScene={onOpenScene} />
             </li>
           ))}
@@ -254,13 +254,13 @@ function GrammarSummary({
       {strong.length > 0 && (
         <>
           <h4 className={styles.grammarSubtitle}>Можна додати тег</h4>
-          <p className={styles.hint}>У репліках цієї граматики значно більше, ніж у звичайних діалогах, — випадковістю це не пояснити.</p>
+          <p className={styles.hint}>У репліках цієї граматики значно більше, ніж у звичайних діалогах, – випадковістю це не пояснити.</p>
           <ul className={styles.grammarUsage}>
             {strong.map((suggestion) => (
               <li key={suggestion.code}>
                 <span className={`${styles.grammarTagChip} ${styles.grammarMissing}`}>{grammarName(catalog, suggestion.code)}</span>
                 <span>
-                  у <b>{suggestion.places.length}</b> з {checked} реплік (у звичайних діалогах — близько {percent(suggestion.baseRate)})
+                  у <b>{suggestion.places.length}</b> з {checked} реплік (у звичайних діалогах – близько {percent(suggestion.baseRate)})
                 </span>
                 {addButton(suggestion.code)}
                 <GrammarPlaces places={suggestion.places} code={suggestion.code} level={story.level} onOpenScene={onOpenScene} />
@@ -277,7 +277,7 @@ function GrammarSummary({
               <li key={suggestion.code} className={styles.grammarWeak}>
                 <span>
                   {grammarName(catalog, suggestion.code)} в історії більше, ніж зазвичай ({suggestion.places.length} {pluralUk(suggestion.places.length, 'репліка', 'репліки', 'реплік')} з{' '}
-                  {checked}; у звичайних діалогах — близько {percent(suggestion.baseRate)}). Реплік поки замало, щоб сказати напевно.
+                  {checked}; у звичайних діалогах – близько {percent(suggestion.baseRate)}). Реплік поки замало, щоб сказати напевно.
                 </span>
                 {addButton(suggestion.code)}
                 <GrammarPlaces places={suggestion.places} code={suggestion.code} level={story.level} onOpenScene={onOpenScene} />

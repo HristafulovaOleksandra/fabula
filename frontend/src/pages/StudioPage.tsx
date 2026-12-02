@@ -42,7 +42,7 @@ export function StudioPage() {
       {stories?.length === 0 && (
         <div className={styles.empty}>
           <Mascot mood="thinking" size={150} />
-          <p>У тебе ще немає історій. Створи першу — почни з назви, рівня й кількох сцен.</p>
+          <p>У тебе ще немає історій. Створи першу – почни з назви, рівня й кількох сцен.</p>
         </div>
       )}
       <StoryGrid>

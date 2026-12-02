@@ -103,7 +103,7 @@ describe('storyIssues', () => {
 
   it('notes a story without target words', () => {
     expect(storyIssues(story(goodStory().scenes, 'Start', [])).notes).toContain(
-      'Не додано цільових слів — у програвачі нічого не підсвічуватиметься.',
+      'Не додано цільових слів – у програвачі нічого не підсвічуватиметься.',
     )
   })
 })
@@ -126,6 +126,6 @@ describe('understanding choices', () => {
     const issues = storyIssues(
       story([scene('Start', ['Take the train.'], [wrong('Bus', 'End'), wrong('Taxi', 'End')]), scene('End', ['Bye.'], [])], 'Start'),
     )
-    expect(issues.notes).toContain('У сцені «Start» усі вибори позначено як неправильне розуміння — правильної відповіді немає.')
+    expect(issues.notes).toContain('У сцені «Start» усі вибори позначено як неправильне розуміння – правильної відповіді немає.')
   })
 })

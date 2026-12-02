@@ -117,7 +117,7 @@ export function AuthorPage() {
           <span>{readersLabel(stats.readerCount)} пройшли історії</span>
         </div>
         <div className="sticker">
-          <b>{stats.rating === null ? '—' : <RatingBadge rating={stats.rating} count={stats.ratingCount} />}</b>
+          <b>{stats.rating === null ? '–' : <RatingBadge rating={stats.rating} count={stats.ratingCount} />}</b>
           <span>{stats.rating === null ? 'ще немає оцінок' : 'середня оцінка'}</span>
         </div>
       </section>

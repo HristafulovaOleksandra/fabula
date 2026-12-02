@@ -75,7 +75,7 @@ public class TeachingController(FabulaDbContext db) : ControllerBase
             link.Status = TeachingStatus.Accepted;
             link.AcceptedAt = DateTime.UtcNow;
             var studentName = await db.Users.Where(u => u.Id == userId).Select(u => u.Username).SingleAsync(cancellationToken);
-            Notifier.Notify(db, link.TeacherId, NotificationKind.InvitationAccepted, $"{studentName} прийняв(-ла) твоє запрошення — тепер це твій учень.", "/profile");
+            Notifier.Notify(db, link.TeacherId, NotificationKind.InvitationAccepted, $"{studentName} прийняв(-ла) твоє запрошення – тепер це твій учень.", "/profile");
             await db.SaveChangesAsync(cancellationToken);
         }
 

@@ -142,7 +142,7 @@ function StoryDecision({ item, readOnly, onDone }: { item: QueueItem; readOnly: 
             onChoice={(value) => choose(finding, value)}
           />
         ))}
-        {report.findings.length === 0 && <li>Зараз модель нічого не знаходить — автор, мабуть, уже виправив історію.</li>}
+        {report.findings.length === 0 && <li>Зараз модель нічого не знаходить – автор, мабуть, уже виправив історію.</li>}
       </ul>
       {!readOnly && (
         <>
@@ -226,7 +226,7 @@ function QueueCard({ item, onDone, readOnly }: { item: QueueItem; onDone: () => 
       )}
       {item.tag && (
         <h3>
-          «{item.tag.name}» <span className={styles.muted}>· {item.tag.kind === 'Genre' ? 'жанр' : 'тема'} · автор {item.tag.creatorUsername ?? '—'}</span>
+          «{item.tag.name}» <span className={styles.muted}>· {item.tag.kind === 'Genre' ? 'жанр' : 'тема'} · автор {item.tag.creatorUsername ?? '–'}</span>
         </h3>
       )}
       {item.reason && <p className={styles.reason}>Причина: {item.reason}</p>}
@@ -272,7 +272,7 @@ function Queue({ history }: { history: boolean }) {
     return (
       <div className={`sticker ${styles.empty}`}>
         <Mascot mood="happy" size={110} />
-        <p>{history ? 'Ще немає ухвалених рішень.' : 'Черга порожня — усе перевірено.'}</p>
+        <p>{history ? 'Ще немає ухвалених рішень.' : 'Черга порожня – усе перевірено.'}</p>
       </div>
     )
   }
@@ -327,8 +327,8 @@ function Users() {
         </label>
       </div>
       <p className={styles.legend}>
-        <span className={styles.trustBad}>червоний</span> — історії часто блокують або відхиляють, <span className={styles.trustWarn}>помаранчевий</span> — часто
-        потрапляють на перевірку, <span className={styles.trustGood}>зелений</span> — щонайменше 3 опубліковані історії без жодного запиту за пів року (їхні історії трохи
+        <span className={styles.trustBad}>червоний</span> – історії часто блокують або відхиляють, <span className={styles.trustWarn}>помаранчевий</span> – часто
+        потрапляють на перевірку, <span className={styles.trustGood}>зелений</span> – щонайменше 3 опубліковані історії без жодного запиту за пів року (їхні історії трохи
         вище в бібліотеці).
       </p>
       {error && <p className="error-text">{error}</p>}

@@ -66,7 +66,7 @@ export function StatsPage() {
           <div className={styles.tiles}>
             <Tile value={stats.storiesCompleted} label={`${pluralUk(stats.storiesCompleted, 'історію', 'історії', 'історій')} пройдено до кінця`} />
             <Tile value={stats.attempts} label={`${pluralUk(stats.attempts, 'спроба', 'спроби', 'спроб')} загалом`} />
-            <Tile value={stats.averageSeconds === null ? '—' : formatDuration(stats.averageSeconds)} label="у середньому на історію" />
+            <Tile value={stats.averageSeconds === null ? '–' : formatDuration(stats.averageSeconds)} label="у середньому на історію" />
             <Tile value={ratioText(stats.understandingCorrect, stats.understandingTotal)} label="правильних виборів на розуміння" />
           </div>
 
@@ -82,7 +82,7 @@ export function StatsPage() {
           <div className={styles.tiles}>
             <Tile value={stats.activeDays} label={`${pluralUk(stats.activeDays, 'день', 'дні', 'днів')} з виконаною щоденною ціллю`} />
             <Tile value={stats.currentStreak} label={`${pluralUk(stats.currentStreak, 'день', 'дні', 'днів')} у поточній серії`} />
-            <Tile value={stats.longestStreak} label={`${pluralUk(stats.longestStreak, 'день', 'дні', 'днів')} — найдовша серія`} />
+            <Tile value={stats.longestStreak} label={`${pluralUk(stats.longestStreak, 'день', 'дні', 'днів')} – найдовша серія`} />
           </div>
 
           <section className={`sticker ${styles.storiesCard}`}>
@@ -118,7 +118,7 @@ export function StatsPage() {
                   ))}
                 </ul>
                 <p className={styles.hint}>
-                  «Важкувато» — за історію в словник додано {stats.hardWordsThreshold} або більше нових слів: можливо, рівень поки зависокий.
+                  «Важкувато» – за історію в словник додано {stats.hardWordsThreshold} або більше нових слів: можливо, рівень поки зависокий.
                 </p>
               </>
             )}

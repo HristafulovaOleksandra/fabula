@@ -136,8 +136,8 @@ function TrainingPanel({ training, reload }: { training: MlTraining; reload: () 
       <section className={`sticker ${styles.panel} ${styles.wide}`}>
         <h3>Дані для донавчання моделі рівня</h3>
         <p className={styles.note}>
-          Адмін позначає правильний рівень реплік — так збирається власна розмітка Fabula. Коли її буде щонайменше {feedback.goal} реплік, пороги моделі можна
-          перекалібрувати так само, як на етапі 5 (на 300 репліках DailyDialog), а пізніше — донавчити модель на ігрових діалогах.
+          Адмін позначає правильний рівень реплік – так збирається власна розмітка Fabula. Коли її буде щонайменше {feedback.goal} реплік, пороги моделі можна
+          перекалібрувати так само, як на етапі 5 (на 300 репліках DailyDialog), а пізніше – донавчити модель на ігрових діалогах.
         </p>
         <div className={styles.progress}>
           <span style={{ width: `${progress * 100}%` }} />
@@ -157,7 +157,7 @@ function TrainingPanel({ training, reload }: { training: MlTraining; reload: () 
             {feedback.pairs
               .filter((pair) => pair.model !== pair.correct)
               .slice(0, 5)
-              .map((pair) => `модель ${pair.model ?? '—'} → адмін ${pair.correct} (${pair.count})`)
+              .map((pair) => `модель ${pair.model ?? '–'} → адмін ${pair.correct} (${pair.count})`)
               .join('; ') || 'немає'}
           </p>
         )}
@@ -176,7 +176,7 @@ function TrainingPanel({ training, reload }: { training: MlTraining; reload: () 
         {showQueue && (
           <>
             <p className={styles.note}>
-              Спершу показано репліки, чиє число найближче до межі сусіднього рівня, — там модель найчастіше помиляється, тож розмітка цих реплік найкорисніша. Натисни
+              Спершу показано репліки, чиє число найближче до межі сусіднього рівня, – там модель найчастіше помиляється, тож розмітка цих реплік найкорисніша. Натисни
               правильний рівень; повторне натискання знімає позначку. Пунктиром позначено рівень моделі.
             </p>
             <ReviewQueue onChange={reload} />
@@ -188,8 +188,8 @@ function TrainingPanel({ training, reload }: { training: MlTraining; reload: () 
         <div className={`sticker ${styles.panel}`}>
           <h3>Модерація: де модель помиляється</h3>
           <p className={styles.note}>
-            Рішень адміна по місцях: {moderation.decisions}. Вік як у моделі — {moderation.kept}, знижено — {moderation.lowered} (хибна тривога), підвищено —{' '}
-            {moderation.raised} (модель недооцінила), заблоковано — {moderation.blocked}.
+            Рішень адміна по місцях: {moderation.decisions}. Вік як у моделі – {moderation.kept}, знижено – {moderation.lowered} (хибна тривога), підвищено –{' '}
+            {moderation.raised} (модель недооцінила), заблоковано – {moderation.blocked}.
           </p>
           {moderation.reasons.length > 0 && (
             <table className={styles.stories}>
@@ -213,12 +213,12 @@ function TrainingPanel({ training, reload }: { training: MlTraining; reload: () 
               </tbody>
             </table>
           )}
-          <p className={styles.note}>Причини, які адмін здебільшого знижує (виділено), — кандидати на вищий поріг у ML-сервісі.</p>
+          <p className={styles.note}>Причини, які адмін здебільшого знижує (виділено), – кандидати на вищий поріг у ML-сервісі.</p>
         </div>
         <div className={`sticker ${styles.panel}`}>
           <h3>Слова, які автори залишають</h3>
           <p className={styles.note}>
-            Модель вважає їх складними, але автори натискають «Залишити». Слово, яке залишають у багатьох історіях, — кандидат на нижчий рівень у словнику CEFR-J для
+            Модель вважає їх складними, але автори натискають «Залишити». Слово, яке залишають у багатьох історіях, – кандидат на нижчий рівень у словнику CEFR-J для
             Fabula.
           </p>
           {training.allowedWords.length === 0 ? (
@@ -235,7 +235,7 @@ function TrainingPanel({ training, reload }: { training: MlTraining; reload: () 
         </div>
         <div className={`sticker ${styles.panel}`}>
           <h3>Тиждень за тижнем</h3>
-          <p className={styles.note}>Якщо частка складніших за рівень реплік чи середнє число моделі різко змінюється — варто перевірити нові історії вручну.</p>
+          <p className={styles.note}>Якщо частка складніших за рівень реплік чи середнє число моделі різко змінюється – варто перевірити нові історії вручну.</p>
           <ul className={`${styles.bars} ${styles.weekBars}`}>
             {training.weeks.map((week) => (
               <li key={week.week}>
@@ -257,7 +257,7 @@ function TrainingPanel({ training, reload }: { training: MlTraining; reload: () 
 }
 
 function percent(part: number, whole: number) {
-  return whole === 0 ? '—' : `${Math.round((part / whole) * 100)}%`
+  return whole === 0 ? '–' : `${Math.round((part / whole) * 100)}%`
 }
 
 function Bars({ items, label }: { items: NamedCount[]; label?: (name: string) => string }) {
@@ -278,7 +278,7 @@ function Bars({ items, label }: { items: NamedCount[]; label?: (name: string) =>
 }
 
 function GrammarNames({ codes, names, story }: { codes: string[]; names: Map<string, string>; story: string[] }) {
-  if (codes.length === 0) return <span className={styles.muted}>—</span>
+  if (codes.length === 0) return <span className={styles.muted}>–</span>
   return (
     <span className={styles.grammarList}>
       {codes.map((code) => (
@@ -318,7 +318,7 @@ function GrammarPanel({ stats }: { stats: MlStats }) {
               <td>{row.name}</td>
               <td>{row.lines}</td>
               <td>{percent(row.lines, checked)}</td>
-              <td className={styles.muted}>{row.baseRate === null ? '—' : `${Math.round(row.baseRate * 100)}%`}</td>
+              <td className={styles.muted}>{row.baseRate === null ? '–' : `${Math.round(row.baseRate * 100)}%`}</td>
               <td>{row.stories}</td>
             </tr>
           ))}
@@ -374,7 +374,7 @@ function StoryLines({ storyId, names }: { storyId: string; names: Map<string, st
                   <span className={styles.muted}>{line.checkedAt ? 'коротка' : 'не оцінено'}</span>
                 )}
               </td>
-              <td className={styles.muted}>{line.score?.toFixed(2) ?? '—'}</td>
+              <td className={styles.muted}>{line.score?.toFixed(2) ?? '–'}</td>
               <td>
                 <GrammarNames codes={line.grammarTags} names={names} story={detail.story.grammarTags} />
               </td>
@@ -459,7 +459,7 @@ export function AdminMlStats() {
           <Bars items={stats.imageVerdicts} label={(name) => `Картинки: ${VERDICT_LABELS[name]}`} />
           <p className={styles.note}>
             Рішення адміна щодо позначеного моделлю: відхилено {stats.adminRejected}, схвалено {stats.adminApproved}
-            {flagged > 0 && <> — модель помилилась у {percent(stats.adminApproved, flagged)} випадків</>}. Автор сам виправив: {stats.autoResolved}.
+            {flagged > 0 && <> – модель помилилась у {percent(stats.adminApproved, flagged)} випадків</>}. Автор сам виправив: {stats.autoResolved}.
           </p>
         </div>
       </section>
@@ -469,7 +469,7 @@ export function AdminMlStats() {
           <h3>Потребує уваги</h3>
           <p className={styles.note}>
             У {attention.length} опублікованих історіях щонайменше {Math.round(ATTENTION_SHARE * 100)}% реплік складніші за заявлений рівень: або рівень історії
-            вказано неправильно, або автор не реагує на підказки. Відкрий історію в таблиці нижче й розміть кілька реплік — це покаже, чия правда.
+            вказано неправильно, або автор не реагує на підказки. Відкрий історію в таблиці нижче й розміть кілька реплік – це покаже, чия правда.
           </p>
           <p className={styles.wordCloud}>
             {attention.map((story) => (
@@ -527,7 +527,7 @@ export function AdminMlStats() {
                   <td>{percent(story.aboveLevel, story.ratedLines)}</td>
                   <td>
                     {story.grammarTags.length === 0 ? (
-                      <span className={styles.muted}>—</span>
+                      <span className={styles.muted}>–</span>
                     ) : (
                       <>
                         <GrammarNames codes={story.grammarTags} names={names} story={story.grammarTags} />{' '}

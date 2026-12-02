@@ -11,10 +11,10 @@ const NEXT_LOWER: Record<AgeRating, string> = {
 }
 
 const KIND_TITLES: Record<FlaggedWord['kind'], string> = {
-  mild: 'Груба лексика — піднімає вік до 12+',
-  strong: 'Сильна лайка — піднімає вік до 16+',
-  sexual: 'Сексуальний зміст — неприпустимо на платформі',
-  hate: 'Ненависть до групи людей — неприпустимо на платформі',
+  mild: 'Груба лексика – піднімає вік до 12+',
+  strong: 'Сильна лайка – піднімає вік до 16+',
+  sexual: 'Сексуальний зміст – неприпустимо на платформі',
+  hate: 'Ненависть до групи людей – неприпустимо на платформі',
 }
 
 export function FlaggedText({ text, words }: { text: string; words: FlaggedWord[] }) {
@@ -67,7 +67,7 @@ export function ModerationSummary({ story, onOpenScene }: { story: StoryDetail; 
           </p>
           {report.verdict === 'Blocked' && (
             <p className={`${styles.verdictBox} ${styles.verdictBlocked}`}>
-              Є неприпустимий зміст. Під час публікації історію буде заблоковано — виправ позначене нижче.
+              Є неприпустимий зміст. Під час публікації історію буде заблоковано – виправ позначене нижче.
             </p>
           )}
           {report.verdict === 'Review' && (

@@ -87,7 +87,7 @@ public class AssignmentsController(FabulaDbContext db, WalletService wallet) : C
         var story = await db.Stories.AsNoTracking().SingleOrDefaultAsync(s => s.Id == request.StoryId && s.Status == StoryStatus.Published, cancellationToken);
         if (story is null || (story.Visibility == StoryVisibility.Private && story.AuthorId != teacherId))
         {
-            return ValidationProblem("Призначити можна лише опубліковану історію (приватну — тільки свою).");
+            return ValidationProblem("Призначити можна лише опубліковану історію (приватну – тільки свою).");
         }
 
         var studentBirth = await db.Users.Where(u => u.Id == request.StudentId).Select(u => u.BirthDate).SingleAsync(cancellationToken);
@@ -120,7 +120,7 @@ public class AssignmentsController(FabulaDbContext db, WalletService wallet) : C
         assignment.CreatedAt = DateTime.UtcNow;
         assignment.CompletedAt = null;
         var teacherName = await db.Users.Where(u => u.Id == teacherId).Select(u => u.Username).SingleAsync(cancellationToken);
-        var due = request.DueDate is null ? "" : $", термін — до {request.DueDate:dd.MM.yyyy}";
+        var due = request.DueDate is null ? "" : $", термін – до {request.DueDate:dd.MM.yyyy}";
         Notifier.Notify(db, request.StudentId, NotificationKind.AssignmentGiven,
             $"{teacherName} призначив(-ла) тобі домашнє завдання «{story.Title}»{due}.", $"/stories/{story.Id}");
         await db.SaveChangesAsync(cancellationToken);

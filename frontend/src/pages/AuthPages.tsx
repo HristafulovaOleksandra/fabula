@@ -193,7 +193,7 @@ export function ForgotPasswordPage() {
             })
           }}
         >
-          <p>Введи пошту акаунта — ми надішлемо на неї код з 6 цифр.</p>
+          <p>Введи пошту акаунта – ми надішлемо на неї код з 6 цифр.</p>
           <label className="field">
             Пошта
             <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

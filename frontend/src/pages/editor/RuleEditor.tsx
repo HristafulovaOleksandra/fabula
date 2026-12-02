@@ -100,11 +100,11 @@ export function RuleEditor({ line, storyGrammar, onChange }: RuleEditorProps) {
       />
       <details className={styles.ruleTranslation} open={translationOutdated(line) || undefined}>
         <summary>
-          Переклад для учня (українською){!filled(line.ruleTextUk) && ' — немає, учень бачитиме лише англійською'}
+          Переклад для учня (українською){!filled(line.ruleTextUk) && ' – немає, учень бачитиме лише англійською'}
         </summary>
         <div className={styles.ruleTranslationBody}>
           {translationOutdated(line) && (
-            <small className={styles.ruleWarn}>Англійський текст змінено, а переклад — ще з шаблону. Онови його.</small>
+            <small className={styles.ruleWarn}>Англійський текст змінено, а переклад – ще з шаблону. Онови його.</small>
           )}
           <input
             maxLength={80}

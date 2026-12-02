@@ -60,7 +60,7 @@ export function StreakWeek({ wallet }: { wallet: Wallet }) {
       </ol>
       <p className={styles.goal}>
         {streak.playedToday ? (
-          'Сьогоднішню ціль виконано — вогник горить.'
+          'Сьогоднішню ціль виконано – вогник горить.'
         ) : (
           <>
             Пройди історію або дай {wallet.dailyGoalQuizAnswers} відповідей у тесті словника, щоб вогник загорівся{' '}

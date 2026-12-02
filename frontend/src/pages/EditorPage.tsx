@@ -40,7 +40,7 @@ function ModerationNotice({ story, onOpenCheck }: { story: StoryDetail; onOpenCh
       {story.moderationNote && <span>Причина: {story.moderationNote}</span>}
       <span>
         {blocked
-          ? 'Виправ зміст (див. «Перевірка») і опублікуй знову — або оскарж рішення, якщо вважаєш, що модель помилилась.'
+          ? 'Виправ зміст (див. «Перевірка») і опублікуй знову – або оскарж рішення, якщо вважаєш, що модель помилилась.'
           : 'Читачі поки її не бачать. Якщо виправиш позначене в «Перевірці», історія повернеться в бібліотеку автоматично.'}
       </span>
       <div className={styles.noticeActions}>
@@ -169,7 +169,7 @@ export function EditorPage() {
   }
 
   const publish = async () => {
-    if (dirty && !window.confirm('Є незбережені зміни — вони не потраплять у публікацію. Продовжити?')) return
+    if (dirty && !window.confirm('Є незбережені зміни – вони не потраплять у публікацію. Продовжити?')) return
     if (issues.problems.length > 0) {
       setPublishMessage({ ok: false, text: 'Спершу виправ проблеми з розділу «Перевірка».' })
       open({ kind: 'check' })
@@ -180,7 +180,7 @@ export function EditorPage() {
       setStory(updated)
       if (updated.status === 'Published') {
         const age = updated.ageRating === 'All' ? '' : ` з позначкою ${AGE_LABELS[updated.ageRating]}`
-        const where = updated.visibility === 'Private' ? ' приватно — її можна призначати своїм учням' : ''
+        const where = updated.visibility === 'Private' ? ' приватно – її можна призначати своїм учням' : ''
         setPublishMessage({ ok: true, text: `Історію опубліковано${where}${age}.` })
       } else {
         setPublishMessage(null)

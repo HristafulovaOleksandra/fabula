@@ -29,7 +29,7 @@ function LevelCheckCard() {
       <div>
         <h2>Час перевірити рівень</h2>
         <p>
-          Від останнього тесту ти пройшов(-ла) {status.storiesSince} історій. Можливо, твій рівень {status.level} уже підріс — короткий тест покаже, і добірка «Для
+          Від останнього тесту ти пройшов(-ла) {status.storiesSince} історій. Можливо, твій рівень {status.level} уже підріс – короткий тест покаже, і добірка «Для
           тебе» підлаштується.
         </p>
       </div>
@@ -136,8 +136,8 @@ export function StudentHome({ user }: { user: User }) {
             <h1>Привіт, {user.username}!</h1>
             <p className={styles.lead}>
               {playedToday
-                ? 'Сьогодні ти вже читав(-ла). Можеш узяти ще одну історію — просто для задоволення.'
-                : 'Одна коротка історія — і вогник сьогоднішнього дня загориться.'}
+                ? 'Сьогодні ти вже читав(-ла). Можеш узяти ще одну історію – просто для задоволення.'
+                : 'Одна коротка історія – і вогник сьогоднішнього дня загориться.'}
             </p>
             <Link to="/library" className="btn">
               До бібліотеки
@@ -153,8 +153,8 @@ export function StudentHome({ user }: { user: User }) {
             <h2>Познайомимось?</h2>
             <p>
               {user.favoriteTopics.length === 0
-                ? 'Обери улюблені теми і пройди короткий тест — так добірка «Для тебе» підбере історії саме твого рівня.'
-                : 'Пройди короткий тест рівня — так добірка «Для тебе» підбере історії саме твого рівня.'}
+                ? 'Обери улюблені теми і пройди короткий тест – так добірка «Для тебе» підбере історії саме твого рівня.'
+                : 'Пройди короткий тест рівня – так добірка «Для тебе» підбере історії саме твого рівня.'}
             </p>
           </div>
           <Link to="/welcome" className="btn">
@@ -275,7 +275,7 @@ export function AuthorHome({ user }: { user: User }) {
               </div>
             </div>
             <Link to="/profile" className={styles.more}>
-              Запросити учнів або переглянути список — у профілі
+              Запросити учнів або переглянути список – у профілі
             </Link>
           </section>
         </>
@@ -357,7 +357,7 @@ export function AdminHome({ user }: { user: User }) {
           {queue.length === 0 ? (
             <div className={`sticker ${styles.empty}`}>
               <Mascot mood="detective" size={90} />
-              <p>Черга порожня — усе розглянуто.</p>
+              <p>Черга порожня – усе розглянуто.</p>
             </div>
           ) : (
             <div className={`sticker ${styles.withCat}`}>
@@ -373,7 +373,7 @@ export function AdminHome({ user }: { user: User }) {
                   ))}
                 </ul>
                 <Link to="/admin" className={styles.more}>
-                  {queue.length > 5 ? `Усі ${queue.length} запитів — в Адмін панелі` : 'Розглянути в Адмін панелі'}
+                  {queue.length > 5 ? `Усі ${queue.length} запитів – в Адмін панелі` : 'Розглянути в Адмін панелі'}
                 </Link>
               </div>
             </div>

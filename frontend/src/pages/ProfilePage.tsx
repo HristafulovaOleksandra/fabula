@@ -598,7 +598,7 @@ function BirthDateSection({ onChanged }: { onChanged: () => Promise<void> }) {
 
   const save = async (event: FormEvent) => {
     event.preventDefault()
-    if (!window.confirm('Дату народження вказують один раз — змінити її потім не можна. Зберегти?')) return
+    if (!window.confirm('Дату народження вказують один раз – змінити її потім не можна. Зберегти?')) return
     try {
       await api('/profile', { method: 'PATCH', body: { birthDate: value } })
       await onChanged()
@@ -637,7 +637,7 @@ function LevelHistory() {
       <p className={styles.hint}>
         {status.testedAt ? `Тест пройдено ${new Date(status.testedAt).toLocaleDateString('uk-UA')}. ` : ''}
         Після нього пройдено історій: {status.storiesSince} з {status.retestAfter}
-        {status.due ? ' — саме час перевірити рівень знову.' : ' — після цього запропонуємо перевірити рівень знову.'}
+        {status.due ? ' – саме час перевірити рівень знову.' : ' – після цього запропонуємо перевірити рівень знову.'}
       </p>
       {status.history.length > 1 && (
         <ul>
@@ -661,7 +661,7 @@ function LevelSection({ user }: { user: User }) {
       <h2>Мій рівень і теми</h2>
       <p className={styles.levelLine}>
         Рівень англійської:{' '}
-        {user.level ? <span className="level-badge">{user.level}</span> : <b>ще не визначено — пройди вступний тест</b>}
+        {user.level ? <span className="level-badge">{user.level}</span> : <b>ще не визначено – пройди вступний тест</b>}
       </p>
       <LevelHistory />
       <div className={styles.topicChips}>

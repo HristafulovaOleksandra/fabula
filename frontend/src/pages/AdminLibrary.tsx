@@ -238,7 +238,7 @@ function CharacterCard({ item, categories, onChanged }: { item: LibraryCharacter
   }
 
   const remove = () => {
-    const used = item.usedInStories > 0 ? ` Його використовують ${item.usedInStories} ${pluralUk(item.usedInStories, 'історія', 'історії', 'історій')} — там він лишиться.` : ''
+    const used = item.usedInStories > 0 ? ` Його використовують ${item.usedInStories} ${pluralUk(item.usedInStories, 'історія', 'історії', 'історій')} – там він лишиться.` : ''
     if (window.confirm(`Видалити персонажа «${item.name}» з бібліотеки?${used}`)) {
       run(() => api(`/admin/library/characters/${item.id}`, { method: 'DELETE' }))
     }

@@ -43,7 +43,7 @@ export function AssignmentReportDialog({ assignmentId, onClose }: { assignmentId
 
             <div className={styles.reportStats}>
               <div>
-                <b>{session ? formatDuration(session.seconds) : '—'}</b>
+                <b>{session ? formatDuration(session.seconds) : '–'}</b>
                 <span>на проходження</span>
               </div>
               {session && session.understanding > 0 && (
@@ -74,7 +74,7 @@ export function AssignmentReportDialog({ assignmentId, onClose }: { assignmentId
               <section className={styles.reportSection}>
                 <h4>Проходження</h4>
                 <p>
-                  Виконано {formatDate(session.finishedAt)}. Кінцівка: <b>{session.ending ?? '—'}</b>
+                  Виконано {formatDate(session.finishedAt)}. Кінцівка: <b>{session.ending ?? '–'}</b>
                 </p>
                 <ol className={styles.path}>
                   {session.scenes.map((scene, index) => (
@@ -133,7 +133,7 @@ export function AssignmentReportDialog({ assignmentId, onClose }: { assignmentId
                   {report.words.map((word) => (
                     <li key={word.word}>
                       <span>
-                        <b>{word.word}</b> — {word.translation || '…'}
+                        <b>{word.word}</b> – {word.translation || '…'}
                         {word.isTarget && <span className={styles.targetMark}>цільове</span>}
                       </span>
                       <span className={word.learned ? styles.wordLearned : styles.hint}>{quizText(word)}</span>

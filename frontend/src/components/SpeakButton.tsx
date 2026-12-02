@@ -48,7 +48,7 @@ export function SpeakButton({
     }
   }
 
-  const title = error ?? (slow ? 'Прослухати повільно' : alternateSlow ? 'Прослухати (ще раз — повільніше)' : 'Прослухати')
+  const title = error ?? (slow ? 'Прослухати повільно' : alternateSlow ? 'Прослухати (ще раз – повільніше)' : 'Прослухати')
   return (
     <button
       type="button"

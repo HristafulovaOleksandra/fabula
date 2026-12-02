@@ -60,7 +60,7 @@ function ForYouSection() {
       <p className={styles.hint}>
         {forYou.level
           ? `Історії рівня ${forYou.level}${forYou.levelFromTest ? '' : ' (за прочитаним)'}, яких ти ще не читав(-ла).`
-          : 'Історії, яких ти ще не читав(-ла). Пройди кілька — і добірка стане точнішою.'}
+          : 'Історії, яких ти ще не читав(-ла). Пройди кілька – і добірка стане точнішою.'}
       </p>
       <StoryGrid>
         {forYou.stories.map((item) => (

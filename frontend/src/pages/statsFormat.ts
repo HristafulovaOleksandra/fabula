@@ -4,5 +4,5 @@ export function percent(part: number, total: number) {
 
 export function ratioText(part: number, total: number) {
   const value = percent(part, total)
-  return value === null ? '—' : `${part} / ${total} (${value}%)`
+  return value === null ? '–' : `${part} / ${total} (${value}%)`
 }

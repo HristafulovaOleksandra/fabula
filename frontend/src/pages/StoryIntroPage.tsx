@@ -177,7 +177,7 @@ export function StoryIntroPage() {
           <Mascot mood="thinking" size={84} />
           <div>
             <h2>Слова цієї історії</h2>
-            <p className={styles.small}>Під час читання вони будуть підсвічені — торкнись, щоб побачити переклад і додати в словник.</p>
+            <p className={styles.small}>Під час читання вони будуть підсвічені – торкнись, щоб побачити переклад і додати в словник.</p>
           </div>
         </div>
         {story.words.length === 0 ? (

@@ -47,7 +47,7 @@ function TopicsStep({ test, onDone }: { test: PlacementTest; onDone: () => void 
         <div>
           <h1>Про що тобі цікаво читати?</h1>
           <p>
-            Обери від {test.minTopics} до {test.maxTopics} тем — з них складатиметься добірка «Для тебе».
+            Обери від {test.minTopics} до {test.maxTopics} тем – з них складатиметься добірка «Для тебе».
           </p>
         </div>
       </div>
@@ -172,14 +172,14 @@ function ResultStep({ result }: { result: PlacementResult }) {
   return (
     <section className={`sticker ${styles.card} ${styles.result}`}>
       <Mascot mood="celebrate" size={170} />
-      <h1>Твій рівень — {result.level}</h1>
+      <h1>Твій рівень – {result.level}</h1>
       {result.previousLevel && result.previousLevel !== result.level && (
         <p className={styles.levelChange}>
           Було {result.previousLevel} → стало {result.level}
-          {LEVEL_ORDER.indexOf(result.level) > LEVEL_ORDER.indexOf(result.previousLevel) ? '. Вітаємо, ти зростаєш!' : '. Нічого страшного — історії тепер будуть трохи простішими.'}
+          {LEVEL_ORDER.indexOf(result.level) > LEVEL_ORDER.indexOf(result.previousLevel) ? '. Вітаємо, ти зростаєш!' : '. Нічого страшного – історії тепер будуть трохи простішими.'}
         </p>
       )}
-      {result.previousLevel && result.previousLevel === result.level && <p className={styles.levelChange}>Рівень той самий — {result.level}. Так тримати!</p>}
+      {result.previousLevel && result.previousLevel === result.level && <p className={styles.levelChange}>Рівень той самий – {result.level}. Так тримати!</p>}
       <p>Добірка «Для тебе» тепер складається з історій цього рівня і твоїх улюблених тем. Тест можна пройти ще раз у профілі.</p>
       <ul className={styles.scores}>
         {result.levels.map((score) => (

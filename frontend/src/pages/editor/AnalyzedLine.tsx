@@ -26,8 +26,8 @@ interface AnalyzedLineProps {
 const FLAG_LABELS: Record<FlaggedWord['kind'], string> = {
   mild: 'груба лексика → 12+',
   strong: 'сильна лайка → 16+',
-  sexual: 'сексуальний зміст — заборонено',
-  hate: 'ненависть до групи — заборонено',
+  sexual: 'сексуальний зміст – заборонено',
+  hate: 'ненависть до групи – заборонено',
 }
 
 const FLAG_SHORT: Record<FlaggedWord['kind'], string> = {
@@ -51,7 +51,7 @@ const hitTitle = (hit: GrammarHit) =>
 export function LevelBadge({ text, target, narration }: { text: string; target: CefrLevel; narration: boolean }) {
   const state = useLineAnalysis(text, target, narration)
   const calibration = useCalibration()
-  if (state.status === 'empty') return <span className={`${styles.levelBadge} ${styles.levelMuted}`}>—</span>
+  if (state.status === 'empty') return <span className={`${styles.levelBadge} ${styles.levelMuted}`}>–</span>
   if (state.status === 'pending')
     return (
       <span className={`${styles.levelBadge} ${styles.levelMuted}`} title="Модель оцінює рівень…">
@@ -68,8 +68,8 @@ export function LevelBadge({ text, target, narration }: { text: string; target: 
   const { analysis } = state
   if (analysis.tooShort || !analysis.level) {
     return (
-      <span className={`${styles.levelBadge} ${styles.levelMuted}`} title="Коротка репліка (1–2 слова) — рівень не оцінюється">
-        —
+      <span className={`${styles.levelBadge} ${styles.levelMuted}`} title="Коротка репліка (1–2 слова) – рівень не оцінюється">
+        –
       </span>
     )
   }
@@ -160,7 +160,7 @@ export function AnalyzedLine({
       : false
   const reasonHint =
     lineAbove && hard.length === 0
-      ? 'Складних слів немає — рівень вищий через довжину і будову речення (підрядні частини, кілька дій в одному реченні). Спробуй розбити речення на коротші.'
+      ? 'Складних слів немає – рівень вищий через довжину і будову речення (підрядні частини, кілька дій в одному реченні). Спробуй розбити речення на коротші.'
       : null
   const withSimpler = hard.filter((word) => word.simpler.length > 0).length
 
@@ -329,7 +329,7 @@ export function AnalyzedLine({
           {grammarSpans.length > 0 && <p className={styles.hint}>Зеленим підкреслено слова граматики історії.</p>}
           {grammarHits.some((hit) => hit.uncertain || !hit.hasExample) && (
             <p className={styles.hint}>
-              «можливо» — для цієї конструкції модель частіше помиляється; «без прикладу» — модель бачить конструкцію, але не може показати слова. Такі теги
+              «можливо» – для цієї конструкції модель частіше помиляється; «без прикладу» – модель бачить конструкцію, але не може показати слова. Такі теги
               варто перевірити.
             </p>
           )}

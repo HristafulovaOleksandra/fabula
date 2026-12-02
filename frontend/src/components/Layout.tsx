@@ -50,7 +50,7 @@ export function Layout() {
               {wallet && streak && (
                 <Link to="/profile#wallet" className={styles.wallet} title="Кристали і щоденна серія">
                   <Crystals amount={wallet.balance} size={22} />
-                  <span className={styles.walletItem} title={streak.playedToday ? 'Сьогоднішню ціль виконано — вогник горить' : 'Пройди історію сьогодні, щоб вогник загорівся'}>
+                  <span className={styles.walletItem} title={streak.playedToday ? 'Сьогоднішню ціль виконано – вогник горить' : 'Пройди історію сьогодні, щоб вогник загорівся'}>
                     <StreakFlame lit={streak.playedToday} days={streak.current} />
                   </span>
                 </Link>

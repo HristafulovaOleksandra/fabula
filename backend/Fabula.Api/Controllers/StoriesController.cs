@@ -399,7 +399,7 @@ public class StoriesController(FabulaDbContext db, EconomySettings economy, Stor
 
         if (tags.Count(t => t.Kind == TagKind.Grammar) > MaxGrammarTags)
         {
-            return ValidationProblem($"Граматики в історії — не більше {MaxGrammarTags} тегів.");
+            return ValidationProblem($"Граматики в історії – не більше {MaxGrammarTags} тегів.");
         }
 
         story.Title = request.Title.Trim();
